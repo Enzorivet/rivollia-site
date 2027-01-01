@@ -1,4 +1,5 @@
 // L'immeuble de l'accueil. Un film avance jusqu'aux deux portes ; un clic en ouvre une et l'on entre.
+// Changer « ?v= » ici et dans index.astro quand les films changent : les navigateurs les gardent une semaine.
 // Films et images calculés avec Blender : voir « Immeuble de l'accueil » dans le README.
 const section = document.getElementById('portes');
 if (section) {
@@ -10,7 +11,7 @@ if (section) {
     p: { w: 800, h: 1250, x: [.215, .785], l: .135, haut: .48, bas: .74 },
   };
   const nom = matchMedia('(max-aspect-ratio:1/1)').matches ? 'p' : 'l', f = formats[nom];
-  const sources = (v, n) => { v.replaceChildren(...[['mp4', 'video/mp4'], ['webm', 'video/webm']].map(([e, type]) => Object.assign(document.createElement('source'), { src: `${base}${n}.${e}`, type }))); v.load(); };
+  const sources = (v, n) => { v.replaceChildren(...[['mp4', 'video/mp4'], ['webm', 'video/webm']].map(([e, type]) => Object.assign(document.createElement('source'), { src: `${base}${n}.${e}?v=2`, type }))); v.load(); };
   function placer() {
     const W = section.clientWidth, H = section.clientHeight, z = Math.max(W / f.w, H / f.h), x = (W - f.w * z) / 2, y = (H - f.h * z) / 2;
     portes.forEach((a, i) => Object.assign(a.style, { left: `${x + (f.x[i] - f.l) * f.w * z}px`, top: `${y + f.haut * f.h * z}px`, width: `${2 * f.l * f.w * z}px`, height: `${(f.bas - f.haut) * f.h * z}px` }));
