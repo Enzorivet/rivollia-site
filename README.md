@@ -30,7 +30,7 @@ Avec Claude Code : ouvrir ce dépôt et demander « lis le README et continue »
 ## Lien avec le CRM
 
 - **Lecture** : `scripts/synchroniser.mjs` appelle `annonces_site()`. Un bien apparaît quand il est publié dans le CRM (n'importe quel canal), ou dès qu'il est à vendre, disponible et avec au moins une photo (règle de `supabase/tous_les_biens.sql`), et disparaît dès qu'il passe sous compromis, vendu, loué ou retiré.
-- **Mise à jour** : `.github/workflows/actualiser.yml` reconstruit le site toutes les 2 heures en journée. Entre-temps, une fiche ouverte vérifie en direct que le bien est encore en ligne.
+- **Mise à jour** : `.github/workflows/actualiser.yml` reconstruit le site toutes les 2 heures en journée. Entre-temps, une fiche ouverte vérifie en direct que le bien est encore en ligne. Avec la clé « github_site » dans Supabase (Vault), le CRM relance aussi le site une à deux minutes après un changement (`supabase/actualiser_site.sql`, installé le 01/01/2027).
 - **Demandes** : le formulaire appelle `demande_site()`, qui crée le contact dans le CRM (source « Site Rivollia ») et notifie l'équipe.
 
 ## Pages
