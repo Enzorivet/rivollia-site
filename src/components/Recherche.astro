@@ -1,0 +1,56 @@
+---
+/** La barre de recherche. Sur l'accueil elle envoie vers la bonne page ; sur une liste elle filtre sans recharger. */
+import { annonces, communes } from '../lib/annonces';
+interface Props { page?: '/acheter' | '/louer'; accueil?: boolean }
+const { page = '/acheter', accueil = false } = Astro.props;
+const types = [...new Set(annonces.map((a) => a.type))].sort();
+const louer = page === '/louer';
+---
+<form class:list={['recherche', { accueil }]} id="recherche" action={page} role="search" aria-label="Rechercher un bien">
+  <fieldset><legend class="cache">Votre projet</legend>
+    {[['/acheter', 'Acheter'], ['/louer', 'Louer']].map(([v, t]) => <label><input type="radio" name="projet" value={v} checked={v === page} data-nom={t} /><span>{t}</span></label>)}
+  </fieldset>
+  <div class="champs">
+    <label class="ville">Ville ou code postal<input name="ville" id="r-ville" list="villes" placeholder="Toutes les villes" autocomplete="off" /></label>
+    <datalist id="villes">{communes(annonces).map((c) => <option value={c} />)}</datalist>
+    <label class="plus">Type de bien<select name="type" id="r-type"><option value="">Tous</option>{types.map((t) => <option>{t}</option>)}</select></label>
+    <label class="plus"><span id="r-n-min">{louer ? 'Loyer min.' : 'Budget min.'}</span><input name="min" id="r-min" type="number" min="0" inputmode="numeric" placeholder="0 €" /></label>
+    <label><span id="r-n-max">{louer ? 'Loyer max.' : 'Budget max.'}</span><input name="max" id="r-max" type="number" min="0" inputmode="numeric" placeholder={louer ? '500 €' : '100 000 €'} /></label>
+    <label class="plus">Surface min.<input name="surface" id="r-surface" type="number" min="0" inputmode="numeric" placeholder="0 m²" /></label>
+    {!accueil && <label class="plus">Pièces<select name="pieces" id="r-pieces"><option value="">Toutes</option>{[1, 2, 3, 4, 5].map((n) => <option value={n}>{n} et plus</option>)}</select></label>}
+    <button class="criteres" type="button" aria-expanded="false">Plus de critères</button>
+    <button class="bouton">Rechercher</button>
+  </div>
+</form>
+<script>
+  import { criteres, enQuestion } from '../lib/recherche.mjs';
+  const f = document.querySelector<HTMLFormElement>('#recherche')!;
+  const champ = (n: string) => f.elements.namedItem(n) as HTMLInputElement | HTMLSelectElement | null;
+  const projet = () => f.querySelector<HTMLInputElement>('input[name=projet]:checked')!;
+  const accueil = f.classList.contains('accueil');
+  const aller = (adresse: string) => { location.href = `${adresse}${enQuestion(criteres(f))}#resultats`; };
+  if (!accueil) {
+    for (const [k, v] of new URLSearchParams(location.search)) { const c = champ(k); if (c && k !== 'projet') c.value = v; }
+  }
+  const criteresPlus = f.querySelector<HTMLButtonElement>('.criteres')!;
+  const ouvrir = (oui: boolean) => { f.classList.toggle('ouvert', oui); criteresPlus.setAttribute('aria-expanded', String(oui)); criteresPlus.textContent = oui ? 'Moins de critères' : 'Plus de critères'; };
+  criteresPlus.addEventListener('click', () => ouvrir(!f.classList.contains('ouvert')));
+  // Un critère déjà rempli ne doit jamais rester caché.
+  if (!accueil && ['type', 'min', 'surface', 'pieces'].some((n) => champ(n)?.value)) ouvrir(true);
+  const depart = projet().value;
+  f.addEventListener('change', (e) => {
+    if ((e.target as HTMLInputElement).name !== 'projet') return;
+    const louer = projet().dataset.nom === 'Louer';
+    // Un budget d'achat n'a pas de sens pour un loyer : on le vide en changeant de projet.
+    champ('min')!.value = champ('max')!.value = '';
+    if (!accueil && projet().value !== depart) return aller(projet().value);
+    document.querySelector('#r-n-min')!.textContent = louer ? 'Loyer min.' : 'Budget min.';
+    document.querySelector('#r-n-max')!.textContent = louer ? 'Loyer max.' : 'Budget max.';
+    (champ('max') as HTMLInputElement).placeholder = louer ? '500 €' : '100 000 €';
+  });
+  f.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (accueil) aller(projet().value);
+    else document.querySelector('#resultats')?.scrollIntoView();
+  });
+</script>

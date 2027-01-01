@@ -1,0 +1,27 @@
+---
+import { Image } from 'astro:assets';
+import Page from '../layouts/Page.astro';
+import equipe from '../images/equipe.jpg';
+import enzo from '../images/enzo.jpg';
+import { site } from '../config';
+---
+<Page titre="Le groupe | Rivollia" description="Rivollia achète, rénove, vend et loue des immeubles en Ardèche depuis 2022.">
+  <section class="equipe">
+    <Image src={equipe} alt="Toute l'équipe Rivollia réunie à Vals-les-Bains, Enzo Rivet au centre" widths={[800, 1400, 2027]} sizes="100vw" quality={88} loading="eager" fetchpriority="high" />
+    <div class="bande"><h1>L'équipe Rivollia</h1><div class="pile"><p class="doux">Ceux qui trouvent les immeubles, les rénovent et vous ouvrent la porte.</p><a class="bouton" href={site.instagram}>Nous suivre sur Instagram</a></div></div>
+  </section>
+  <section class="fondateur">
+    <Image src={enzo} alt="Enzo Rivet, fondateur de Rivollia" widths={[500, 738]} sizes="(max-width:860px) 100vw, 45vw" />
+    <div class="pile"><h2>Partis de zéro à Aubenas</h2><p class="doux">Enzo Rivet a fondé Rivollia en 2022. L'entreprise achète des immeubles anciens, les rénove et leur redonne des habitants, avec une équipe et des artisans du territoire.</p><p class="doux">Les chantiers se racontent aussi en images, les réussites comme les galères.</p><a href={site.instagram}>Nous suivre sur Instagram</a></div>
+  </section>
+  <section class="bande">
+    <div class="entete-section"><h2>De l'immeuble au logement</h2></div>
+    <ol class="etapes">
+      <li><h3>Trouver</h3><p class="doux">Des immeubles à reprendre dans les centres d'Aubenas, de Vals-les-Bains et des Vans.</p></li>
+      <li><h3>Chiffrer</h3><p class="doux">Les travaux sont estimés avant l'achat, lot par lot.</p></li>
+      <li><h3>Rénover</h3><p class="doux">Le bâtiment et les logements, selon l'état de chacun.</p></li>
+      <li><h3>Transmettre</h3><p class="doux">Vendre en direct, ou garder et louer.</p></li>
+    </ol>
+  </section>
+  <section class="bande"><div class="entete-section" style="margin:0"><h2>Un projet, une question ?</h2><a class="bouton" href="/contact">Nous écrire</a></div></section>
+</Page>

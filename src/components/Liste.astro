@@ -1,0 +1,45 @@
+---
+import Bien from './Bien.astro';
+import type { Annonce } from '../lib/annonces';
+const { biens, projet } = Astro.props as { biens: Annonce[]; projet: 'Acheter' | 'Louer' };
+---
+<div id="resultats" data-projet={projet}>
+  <div class="barre-resultats">
+    <p id="compte" role="status">{biens.length} bien{biens.length > 1 && 's'} {projet === 'Louer' ? 'à louer' : 'à vendre'}</p>
+    {biens.length > 1 && <label>Trier par<select id="tri"><option value="">Notre sélection</option><option value="prix">Prix croissant</option><option value="-prix">Prix décroissant</option><option value="-surface">Surface décroissante</option></select></label>}
+  </div>
+  <div class="liste grille" id="grille">{biens.map((a, i) => <Bien a={a} une={!i || biens.length < 3} arrivee={!i} />)}</div>
+  <div class="alerte" id="alerte" hidden={biens.length > 0}>
+    <div class="pile"><h2>Rien ne correspond aujourd'hui</h2><p class="doux">De nouveaux logements arrivent régulièrement. Laissez-nous votre recherche, nous vous écrirons.</p></div>
+    <a class="bouton" href="/contact">Laisser ma recherche</a>
+  </div>
+</div>
+<script>
+  import { correspond, criteres, enQuestion } from '../lib/recherche.mjs';
+  const f = document.querySelector<HTMLFormElement>('#recherche');
+  const zone = document.querySelector<HTMLElement>('#resultats');
+  if (f && zone) {
+    const grille = zone.querySelector('#grille')!, alerte = zone.querySelector<HTMLElement>('#alerte')!, tri = zone.querySelector<HTMLSelectElement>('#tri');
+    const cartes = [...grille.querySelectorAll<HTMLElement>('.bien')];
+    const lien = alerte.querySelector('a')!;
+    const noms: Record<string, string> = { ville: 'ville', type: 'type', min: 'à partir de (€)', max: 'maximum (€)', surface: 'surface minimum (m²)', pieces: 'pièces minimum' };
+    const appliquer = () => {
+      const c = criteres(f);
+      let n = 0;
+      for (const x of cartes) { const ok = correspond(x.dataset, c); x.hidden = !ok; if (ok) n++; }
+      const t = tri?.value ?? '', cle = t.replace('-', '') === 'surface' ? 'surface' : 'montant', sens = t.startsWith('-') ? -1 : 1;
+      const val = (x: HTMLElement) => (x.dataset[cle] ? +x.dataset[cle]! * sens : Infinity);
+      grille.append(...(t ? [...cartes].sort((a, b) => val(a) - val(b)) : cartes));
+      [...grille.querySelectorAll('.bien:not([hidden])')].forEach((x, i) => x.classList.toggle('une', !i || n < 3));
+      zone.querySelector('#compte')!.textContent = `${n} bien${n > 1 ? 's' : ''} ${zone.dataset.projet === 'Louer' ? 'à louer' : 'à vendre'}`;
+      alerte.hidden = n > 0;
+      const details = Object.entries(c).map(([k, v]) => `${noms[k]} : ${v}`).join(', ');
+      lien.search = details ? new URLSearchParams({ message: `Bonjour, je cherche un bien. ${details[0].toUpperCase()}${details.slice(1)}.` }).toString() : '';
+      lien.hash = zone.dataset.projet!;
+      try { history.replaceState(null, '', location.pathname + enQuestion(c) + location.hash); } catch { /* aperçu local */ }
+    };
+    f.addEventListener('input', appliquer);
+    tri?.addEventListener('change', appliquer);
+    addEventListener('pageshow', appliquer);
+  }
+</script>

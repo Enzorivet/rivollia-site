@@ -1,0 +1,35 @@
+---
+/** Les biens sur le relief de l'Ardèche. Sans 3D, la liste par commune reste utilisable. */
+import { Image } from 'astro:assets';
+import Facade from './Facade.astro';
+import relief from '../images/relief.png';
+import chambre from '../images/love-room/chambre.jpg';
+import coordonnees from '../lib/communes.json';
+import { annonces, lien, photosDe, prix, titre, type Annonce } from '../lib/annonces';
+const groupes = new Map<string, Annonce[]>();
+for (const a of annonces) if (a.commune) groupes.set(a.commune, [...(groupes.get(a.commune) ?? []), a]);
+const communes = [...groupes].sort((x, y) => y[1].length - x[1].length);
+const connues = coordonnees as Record<string, number[]>;
+const lieux = [...communes.map(([nom, l]) => ({ nom, n: l.length, note: undefined as string | undefined })), ...(groupes.has('Labégude') ? [] : [{ nom: 'Labégude', n: 1, note: 'La Love Room' }])]
+  .filter((l) => connues[l.nom]).map((l) => ({ ...l, lng: connues[l.nom][0], lat: connues[l.nom][1] }));
+const noms = [...communes.map(([n]) => n), ...(groupes.has('Labégude') ? [] : ['Labégude'])];
+---
+<section class="carte" id="carte">
+  <div class="carte-vue" data-relief={relief.src} data-lieux={JSON.stringify(lieux)}><canvas role="img" aria-label="Carte en relief du sud de l'Ardèche"></canvas></div>
+  <div class="carte-panneau">
+    <h2>Nos adresses, vues du ciel</h2>
+    <div class="onglets">{noms.map((n, i) => <button type="button" data-commune={n} aria-pressed={i ? 'false' : 'true'}>{n}</button>)}</div>
+    {noms.map((n, i) => (
+      <div class="mini-liste" data-fiches={n} hidden={i > 0}>
+        {(groupes.get(n) ?? []).map((a) => {
+          const [photo] = photosDe(a);
+          return <a class="bien mini" href={lien(a)}><div class="vue">{photo ? <Image src={photo} alt="" widths={[300, 1000]} sizes="110px" /> : <Facade graine={a.id} />}</div><div><h3>{titre(a)}</h3><span>{prix(a)}</span></div></a>;
+        })}
+        {n === 'Labégude' && <a class="bien mini" href="/love-room"><div class="vue"><Image src={chambre} alt="" widths={[300, 1000]} sizes="110px" /></div><div><h3>50 Nuances d'Ardèche</h3><span>La Love Room, à la nuit</span></div></a>}
+      </div>
+    ))}
+  </div>
+</section>
+<script>
+  import '../lib/carte3d.js';
+</script>

@@ -1,0 +1,1 @@
+{"extends":"astro/tsconfigs/strict","compilerOptions":{"types":["node"],"allowJs":true},"include":[".astro/types.d.ts","src/**/*"],"exclude":["dist","apercu"]}

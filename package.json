@@ -1,0 +1,27 @@
+{
+  "name": "rivollia-site",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "sync": "node scripts/synchroniser.mjs",
+    "build": "node scripts/synchroniser.mjs && astro check && astro build",
+    "build:demo": "SITE_DEMO=1 astro build",
+    "apercu": "npm run sync && SITE_APERCU=1 astro build && node scripts/apercu.mjs",
+    "test": "node --test scripts/*.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/montserrat": "^6.0.2",
+    "astro": "^7.5.5",
+    "sharp": "^0.35.6",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^26.6.12",
+    "typescript": "^6.0.3"
+  }
+}

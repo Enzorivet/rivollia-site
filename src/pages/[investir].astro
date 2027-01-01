@@ -1,0 +1,41 @@
+---
+import { Image } from 'astro:assets';
+import Page from '../layouts/Page.astro';
+import Chantier from '../components/Chantier.astro';
+import Interphone from '../components/Interphone.astro';
+import Realisations from '../components/Realisations.astro';
+import { site } from '../config';
+import { bientotAVendre, parImmeuble, photoSuivi, quand } from '../lib/annonces';
+// Cette page n'est construite que si `afficherInvestir` vaut true dans src/config.ts.
+export const getStaticPaths = () => (site.afficherInvestir ? [{ params: { investir: 'investir' } }] : []);
+// « Investir » veut dire prêter de l'argent à Rivollia pour une opération. Aucun taux ici : voir CLAUDE.md.
+const operations = parImmeuble(bientotAVendre).filter((l) => photoSuivi(l[0].immeuble)).slice(0, 3);
+const contenu = (n: number) => `${n} logement${n > 1 ? 's' : ''}`;
+---
+<Page titre="Investir avec Rivollia" description="Prêter pour une opération immobilière en Ardèche : un immeuble précis, un contrat, une échéance. Parlons-en.">
+  <Fragment>
+    <Chantier niveau="h1" titre="Prêtez pour un chantier que vous pouvez visiter" texte="Investir avec Rivollia, c'est nous prêter une somme pour acheter et rénover un immeuble précis, ici en Ardèche. Le contrat fixe la durée, les intérêts et la date de remboursement."><a class="bouton" href="#sonner">En parler avec nous</a></Chantier>
+    <section class="bande" id="financer">
+      <div class="entete-section"><h2>Comment ça se passe</h2></div>
+      <ol class="etapes">
+        <li><h3>Un échange</h3><p class="doux">Nous parlons de votre projet, de la somme et de la durée qui vous conviennent.</p></li>
+        <li><h3>Un dossier</h3><p class="doux">Vous recevez l'opération en détail : immeuble, travaux, budget et calendrier.</p></li>
+        <li><h3>Une visite</h3><p class="doux">Vous voyez l'immeuble et vous rencontrez l'équipe avant de décider.</p></li>
+        <li><h3>Un contrat</h3><p class="doux">Les intérêts, l'échéance et les conditions sont écrits noir sur blanc. Rien ne se signe en ligne.</p></li>
+      </ol>
+    </section>
+    {operations.length > 0 && (
+      <section class="bande">
+        <div class="entete-section"><h2>Nos opérations du moment</h2><p class="doux">Les immeubles sur lesquels nous travaillons, tels qu'ils sont dans notre suivi.</p></div>
+        <div class="grille trois">{operations.map((l) => {
+          const date = l.map(quand).find(Boolean);
+          return <article class="bien"><div class="vue"><Image src={photoSuivi(l[0].immeuble)!} alt={`L'immeuble, à ${l[0].commune}`} widths={[500, 900]} sizes="(max-width:760px) 100vw, 30vw" /></div><div class="texte"><h3>{l[0].commune}</h3><div class="ligne"><b>{contenu(l.length)}</b><span>{date ? `Mise en vente ${date.toLowerCase()}` : 'Date à venir'}</span></div></div></article>;
+        })}</div>
+      </section>
+    )}
+    <section class="bande"><div class="entete-section"><h2>Ce que nous avons déjà fait</h2><p class="doux">Faites glisser la ligne pour passer d'avant à après.</p></div><Realisations /></section>
+    <section class="bande"><p class="avis">Prêter de l'argent comporte un risque de perte partielle ou totale de la somme et un risque de retard de remboursement. Cette page présente notre activité : elle n'est ni une offre, ni un conseil en investissement.</p></section>
+    <Interphone titre="Parlons de votre projet" projet="Financer" />
+  </Fragment>
+  <section class="bande"><div class="entete-section" style="margin:0"><div class="pile"><h2>Vous vendez un immeuble ?</h2><p class="doux">Nous cherchons des immeubles à rénover en Ardèche, en l'état.</p></div><a class="bouton" href="/contact#Vendre">Nous le proposer</a></div></section>
+</Page>

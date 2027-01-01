@@ -1,0 +1,20 @@
+---
+import Page from '../layouts/Page.astro';
+import Recherche from '../components/Recherche.astro';
+import Liste from '../components/Liste.astro';
+import Simulateur from '../components/Simulateur.astro';
+import Suivis from '../components/Suivis.astro';
+import { aVendre, bientotAVendre } from '../lib/annonces';
+---
+<Page titre="Biens à vendre en Ardèche | Rivollia" description="Appartements et maisons en Ardèche, le plus souvent vendus en direct par leur propriétaire.">
+  <section class="tete"><h1>À vendre</h1><p class="doux">Appartements et maisons en Ardèche, le plus souvent vendus en direct par leur propriétaire.</p><Recherche page="/acheter" /></section>
+  <section class="bande"><Liste biens={aVendre} projet="Acheter" /></section>
+  {bientotAVendre.length > 0 && (
+    <section class="bande" id="bientot">
+      <div class="entete-section"><h2>Bientôt à vendre</h2><p class="doux">Ces biens arrivent dans les prochains mois. Laissez vos coordonnées, vous serez prévenu avant tout le monde.</p></div>
+      <Suivis biens={bientotAVendre} projet="Acheter" />
+      <p class="doux note-photos">Les photos montrent l'immeuble aujourd'hui, ou une vue du projet pour les constructions neuves.</p>
+    </section>
+  )}
+  {aVendre.length > 0 && <Simulateur />}
+</Page>

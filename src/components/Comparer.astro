@@ -1,0 +1,21 @@
+---
+/** Une photo avant, une photo après, et une ligne à faire glisser entre les deux. */
+import { Image } from 'astro:assets';
+interface Props { avant: ImageMetadata; apres: ImageMetadata; titre: string; texte: string; cadre?: string; cadreApres?: string }
+const { avant, apres, titre, texte, cadre = '50% 60%', cadreApres = '50% 60%' } = Astro.props;
+const commun = { widths: [500, 900, 1400], sizes: '(max-width:860px) 100vw, 46vw', quality: 86 };
+---
+<figure class="comparer">
+  <div class="toile">
+    <Image src={apres} alt={`${titre}, après les travaux`} style={`object-position:${cadreApres}`} {...commun} />
+    <Image src={avant} alt={`${titre}, avant les travaux`} style={`object-position:${cadre}`} class="avant" {...commun} />
+    <span class="mot" aria-hidden="true">Avant</span><span class="mot fin" aria-hidden="true">Après</span><i aria-hidden="true"></i>
+    <input type="range" min="0" max="100" value="50" aria-label={`Comparer avant et après, ${titre}`} />
+  </div>
+  <figcaption><b>{titre}</b><span>{texte}</span></figcaption>
+</figure>
+<script>
+  for (const c of document.querySelectorAll<HTMLElement>('.comparer')) c.querySelector('input')!.addEventListener('input', (e) => {
+    c.classList.add('tenu'); c.style.setProperty('--p', `${(e.target as HTMLInputElement).value}%`);
+  });
+</script>

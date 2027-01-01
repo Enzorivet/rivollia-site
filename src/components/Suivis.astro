@@ -1,0 +1,53 @@
+---
+import { Image } from 'astro:assets';
+import Demande from './Demande.astro';
+import { nomSuivi, parImmeuble, photoSuivi, quand, type Suivi } from '../lib/annonces';
+/** Biens loués ou bientôt disponibles, regroupés par immeuble. On peut demander à être prévenu en premier. */
+const { biens, projet } = Astro.props as { biens: Suivi[]; projet: 'Acheter' | 'Louer' };
+const louer = projet === 'Louer';
+const detail = (s: Suivi) => s.suite === 'loue' ? 'Loué' : quand(s) ?? (louer ? 'Bientôt à louer' : 'Date à venir');
+const legende = (l: Suivi[]) => { const n = l.length, b = l.every((s) => s.type === 'Appartement') ? 'appartement' : 'bien'; return `${n} ${b}${n > 1 ? 's' : ''}`; };
+---
+<div class="immeubles">
+  {parImmeuble(biens).map((l) => {
+    const photo = photoSuivi(l[0].immeuble);
+    return (
+      <article class="immeuble">
+        <div class="facade">{photo && <Image src={photo} alt={`L'immeuble, à ${l[0].commune}`} widths={[500, 900]} sizes="(max-width:860px) 100vw, 36vw" />}</div>
+        <div>
+          <h3>{l[0].commune}</h3><p class="doux">{legende(l)}</p>
+          <ul>
+            {l.map((s) => {
+              const vue = photoSuivi(s.id);
+              return (
+                <li class:list={{ illustre: vue }}>
+                  {vue && <Image src={vue} alt="" widths={[200, 400]} sizes="96px" />}
+                  <div><b>{nomSuivi(s)}</b><span>{detail(s)}</span></div>
+                  <button type="button" data-prevenir={s.id} data-nom={`${nomSuivi(s)}, ${s.commune}`}>Me prévenir</button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </article>
+    );
+  })}
+</div>
+<dialog id="prevenir" aria-labelledby="prevenir-titre">
+  <form method="dialog"><button class="fermer">Fermer</button></form>
+  <h2 id="prevenir-titre">Être prévenu en premier</h2>
+  <p class="doux"><b class="lequel"></b><br />{louer ? "S'il se libère, nous vous appelons avant de publier l'annonce." : "Nous vous appelons avant de publier l'annonce."}</p>
+  <Demande projet={projet} court message={louer ? 'Souhaite être prévenu en priorité si ce logement se libère.' : 'Souhaite être prévenu en priorité de la mise en vente.'} />
+</dialog>
+<script>
+  const d = document.querySelector<HTMLDialogElement>('#prevenir')!, f = d.querySelector<HTMLFormElement>('form.demande')!;
+  const lus = (): string[] => { try { return JSON.parse(localStorage.getItem('prevenir') ?? '[]'); } catch { return []; } };
+  const marquer = () => { const l = lus(); document.querySelectorAll<HTMLButtonElement>('[data-prevenir]').forEach((b) => { if (l.includes(b.dataset.prevenir!)) { b.textContent = 'Vous êtes sur la liste'; b.classList.add('inscrit'); } }); };
+  document.querySelectorAll<HTMLButtonElement>('[data-prevenir]').forEach((b) => b.addEventListener('click', () => {
+    f.dataset.bien = b.dataset.prevenir; f.querySelector('.retour')!.textContent = '';
+    d.querySelector('.lequel')!.textContent = b.dataset.nom!; d.showModal();
+  }));
+  f.addEventListener('envoyee', () => { try { localStorage.setItem('prevenir', JSON.stringify([...new Set([...lus(), f.dataset.bien])])); } catch { /* navigation privée */ } marquer(); });
+  d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+  marquer();
+</script>

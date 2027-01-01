@@ -1,0 +1,18 @@
+---
+/** Façade de nuit, une fenêtre allumée : l'image des panneaux Rivollia, utilisée quand un bien n'a pas encore de photo. */
+interface Props { graine: string; entiere?: boolean }
+const n = [...Astro.props.graine].reduce((s, c) => (s * 31 + c.charCodeAt(0)) >>> 0, 7);
+const colonnes = 5, rangs = 3;
+const allumee = n % (colonnes * rangs);
+const fenetres = Array.from({ length: colonnes * rangs }, (_, i) => ({ i, x: 46 + (i % colonnes) * 66, y: 34 + Math.floor(i / colonnes) * 92 }));
+---
+<svg viewBox="0 0 400 300" preserveAspectRatio={Astro.props.entiere ? 'xMidYMid meet' : 'xMidYMid slice'} role="img" aria-label="Photos à venir">
+  <rect width="400" height="300" fill="#0c0d10" />
+  {fenetres.map(({ i, x, y }) => (
+    <g>
+      <rect x={x} y={y} width="36" height="60" fill={i === allumee ? '#d9b768' : '#262931'} />
+      <path d={`M${x + 18} ${y}v60M${x} ${y + 21}h36`} stroke="#0c0d10" stroke-width="2" />
+      <rect x={x - 5} y={y + 63} width="46" height="3" fill={i === allumee ? '#d9b768' : '#3a3e48'} />
+    </g>
+  ))}
+</svg>

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+apercu/
+.astro/
+.env
+src/data/annonces.json
+src/images/annonces/
+src/images/suivis/

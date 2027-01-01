@@ -1,0 +1,17 @@
+---
+import Page from '../layouts/Page.astro';
+import Recherche from '../components/Recherche.astro';
+import Liste from '../components/Liste.astro';
+import Suivis from '../components/Suivis.astro';
+import { aLouer, dejaLoues } from '../lib/annonces';
+---
+<Page titre="Logements à louer en Ardèche | Rivollia" description="Studios et appartements loués en direct, à Aubenas et Vals-les-Bains.">
+  <section class="tete"><h1>À louer</h1><p class="doux">Studios et appartements loués en direct, à Aubenas et Vals-les-Bains.</p><Recherche page="/louer" /></section>
+  <section class="bande"><Liste biens={aLouer} projet="Louer" /></section>
+  {dejaLoues.length > 0 && (
+    <section class="bande" id="loues">
+      <div class="entete-section"><h2>Nos logements déjà loués</h2><p class="doux">L'un d'eux vous plaît ? Mettez-vous sur la liste : s'il se libère, vous êtes prévenu en premier.</p></div>
+      <Suivis biens={dejaLoues} projet="Louer" />
+    </section>
+  )}
+</Page>

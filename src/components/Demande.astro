@@ -1,0 +1,65 @@
+---
+import { APERCU } from '../lib/annonces';
+import { site } from '../config';
+interface Props { projet?: string; bien?: string; message?: string; /** sans champ message, pour « Me prévenir » */ court?: boolean }
+const { projet, bien, message = '', court = false } = Astro.props;
+const projets = [['Acheter', 'Acheter un bien'], ['Louer', 'Louer un logement'], ['Financer', 'Investir avec vous'], ['Vendre', 'Vous vendre un immeuble']];
+---
+<form class="demande" data-bien={bien} data-demo={APERCU ? '' : undefined} data-url={import.meta.env.PUBLIC_SUPABASE_URL} data-cle={import.meta.env.PUBLIC_SUPABASE_KEY} data-email={site.email}>
+  {projet
+    ? <input type="hidden" name="projet" value={projet} />
+    : <label>Votre projet<select name="projet" id="d-projet">{projets.map(([v, t]) => <option value={v}>{t}</option>)}</select></label>}
+  <slot />
+  <div class="deux">
+    <label>Prénom<input name="prenom" id="d-prenom" autocomplete="given-name" maxlength="80" /></label>
+    <label>Nom<input name="nom" id="d-nom" autocomplete="family-name" maxlength="80" required /></label>
+  </div>
+  <label>E-mail<input name="email" id="d-email" type="email" autocomplete="email" maxlength="160" required /></label>
+  <label>Téléphone<input name="tel" id="d-tel" type="tel" autocomplete="tel" maxlength="25" /></label>
+  {court ? <input type="hidden" name="message" value={message} /> : <label>Message<textarea name="message" id="d-message" rows="4" maxlength="2000">{message}</textarea></label>}
+  <label class="piege" aria-hidden="true">Ne pas remplir<input name="site" tabindex="-1" autocomplete="off" /></label>
+  <label class="accord"><input type="checkbox" name="accord" id="d-accord" required /><span>J'accepte que Rivollia garde ces informations pour me répondre. <a href="/confidentialite">En savoir plus</a></span></label>
+  <button class="bouton">{court ? 'Me mettre sur la liste' : 'Envoyer ma demande'}</button>
+  <p class="retour" role="status"></p>
+</form>
+<script>
+  for (const f of document.querySelectorAll<HTMLFormElement>('form.demande')) {
+    const choix = f.querySelector<HTMLSelectElement>('select[name=projet]');
+    const voulu = decodeURIComponent(location.hash.slice(1));
+    if (choix && [...choix.options].some((o) => o.value === voulu)) choix.value = voulu;
+    const prepare = new URLSearchParams(location.search).get('message');
+    if (choix && prepare) f.querySelector('textarea')!.value = prepare.slice(0, 500);
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const v = Object.fromEntries(new FormData(f)) as Record<string, string>;
+      const retour = f.querySelector<HTMLElement>('.retour')!;
+      const bouton = f.querySelector('button')!;
+      const dire = (texte: string, ok = false) => { retour.textContent = texte; retour.classList.toggle('ok', ok); };
+      if (v.site) return;
+      // Les précisions (ville, budget…) partent avec le message.
+      const precisions = [...f.querySelectorAll<HTMLInputElement>('[data-champ]')].filter((i) => i.value && !i.closest('[hidden]')).map((i) => `${i.dataset.champ} : ${i.value}`).join('\n');
+      const message = [precisions, v.message].filter(Boolean).join('\n').slice(0, 2000);
+      const parMail = (debut: string) => {
+        dire(`${debut} `);
+        const corps = [message, '', `${v.prenom} ${v.nom}`.trim(), v.email, v.tel].filter((x) => x !== undefined).join('\n');
+        retour.append(Object.assign(document.createElement('a'), { textContent: "L'envoyer par e-mail", target: '_blank', href: `mailto:${f.dataset.email}?subject=${encodeURIComponent(`Rivollia, ${v.projet}`)}&body=${encodeURIComponent(corps)}` }));
+      };
+      if ('demo' in f.dataset) return parMail("Dans cet aperçu, l'envoi automatique n'est pas encore branché.");
+      bouton.disabled = true;
+      try {
+        const r = await fetch(`${f.dataset.url}/rest/v1/rpc/demande_site`, {
+          method: 'POST',
+          headers: { apikey: f.dataset.cle!, 'content-type': 'application/json' },
+          body: JSON.stringify({ p_projet: v.projet, p_prenom: v.prenom, p_nom: v.nom, p_email: v.email, p_tel: v.tel, p_message: message, p_bien: f.dataset.bien ?? null, p_accord: !!v.accord }),
+        });
+        if (!r.ok) throw new Error(String(r.status));
+        f.reset();
+        f.dispatchEvent(new Event('envoyee'));
+        dire('Merci, votre demande est bien arrivée. Nous revenons vers vous rapidement.', true);
+      } catch {
+        parMail("Votre demande n'est pas partie.");
+      }
+      bouton.disabled = false;
+    });
+  }
+</script>

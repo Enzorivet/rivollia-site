@@ -1,0 +1,12 @@
+# Reconstruit le site toutes les 2 heures pour suivre le CRM.
+# À créer dans GitHub > Settings > Secrets > Actions : DEPLOY_HOOK_URL (adresse « deploy hook » donnée par l'hébergeur).
+name: Actualiser les annonces
+on:
+  schedule: [{ cron: '17 5-21/2 * * *' }]
+  workflow_dispatch:
+jobs:
+  actualiser:
+    runs-on: ubuntu-latest
+    steps:
+      - env: { HOOK: '${{ secrets.DEPLOY_HOOK_URL }}' }
+        run: '[ -z "$HOOK" ] && echo "DEPLOY_HOOK_URL absent" || curl -fsS -X POST "$HOOK"'

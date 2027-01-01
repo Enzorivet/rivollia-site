@@ -1,0 +1,18 @@
+---
+/** Les chantiers terminés, en avant / après. Photos d'Enzo Rivet. */
+import Comparer from './Comparer.astro';
+import combles from '../images/avant.jpg';
+import comblesApres from '../images/apres.jpg';
+import jaures from '../images/jaures-avant.jpg';
+import jauresApres from '../images/jaures-apres.jpg';
+import jaures89 from '../images/jaures89-avant.jpg';
+import jaures89Apres from '../images/jaures89-apres.jpg';
+import taillades from '../images/taillades-avant.jpg';
+import tailladesApres from '../images/taillades-apres.jpg';
+---
+<div class="comparaisons">
+  <Comparer avant={jaures} apres={jauresApres} titre="61 rue Jean Jaurès, Vals-les-Bains" texte="Une maison divisée en sept appartements" />
+  <Comparer avant={combles} apres={comblesApres} titre="Avenue Paul Ribeyre, Vals-les-Bains" texte="Un grenier devenu deux appartements" cadreApres="50% 72%" />
+  <Comparer avant={jaures89} apres={jaures89Apres} titre="89 rue Jean Jaurès, Vals-les-Bains" texte="Cinq appartements rénovés de A à Z" cadreApres="50% 62%" />
+  <Comparer avant={taillades} apres={tailladesApres} titre="Montée des Taillades, Vals-les-Bains" texte="Une maison transformée en quatre appartements" cadre="50% 45%" />
+</div>

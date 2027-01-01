@@ -1,0 +1,48 @@
+---
+import { Image } from 'astro:assets';
+import Page from '../layouts/Page.astro';
+import bain from '../images/love-room/bain.jpg';
+import chambre from '../images/love-room/chambre.jpg';
+import cuisine from '../images/love-room/cuisine.jpg';
+import douche from '../images/love-room/douche.jpg';
+import salon from '../images/love-room/salon.jpg';
+import sejour from '../images/love-room/sejour.jpg';
+import table from '../images/love-room/table.jpg';
+import { site } from '../config';
+const { airbnb, instagram, note } = site.loveRoom;
+const infos = [
+  ['Logement', 'Entier, 55 m²'], ['Voyageurs', '2'],
+  ['Lit', 'King size'], ['Jacuzzi', 'Privatif, 24 h/24'],
+  ['Arrivée', 'À partir de 15 h'], ['Départ', 'Avant 11 h'],
+  ['Confort', 'Climatisation, wifi, TV 4K'], ['Stationnement', 'Gratuit dans la rue'],
+];
+---
+<Page titre="50 Nuances d'Ardèche, Love Room avec jacuzzi à Labégude | Rivollia" description="Un logement entier pour deux, avec jacuzzi privatif et lit king size, à cinq minutes de Vals-les-Bains." donnees={{ '@context': 'https://schema.org', '@type': 'VacationRental', name: "50 Nuances d'Ardèche", url: `${site.url}/love-room`, sameAs: [airbnb, instagram], address: { '@type': 'PostalAddress', addressLocality: 'Labégude', postalCode: '07200', addressCountry: 'FR' } }}>
+  <section class="ouverture">
+    <Image src={chambre} alt="Le lit king size, le mur végétal et le cœur lumineux de la chambre" widths={[800, 1400, 2200]} sizes="100vw" loading="eager" fetchpriority="high" />
+    <div><div class="pile"><h1>50 Nuances d'Ardèche</h1><p>Notre Love Room à Labégude, rien que pour vous deux.</p></div><a class="bouton" href={airbnb}>Voir les dates et les prix</a></div>
+  </section>
+
+  <section class="bande voies-lr">
+    <div class="pile"><h2>Fermez la porte, le reste attendra</h2><p class="doux">Un bain à remous à toute heure, un grand lit, des lumières que l'on baisse. Le logement est insonorisé : on ne vous entend pas, et vous n'entendez personne.</p><p class="doux">Une cuisine équipée permet de dîner sur place. Repas livré, courses avant l'arrivée ou panier garni : la conciergerie s'en occupe sur demande.</p>{note && <p><b>{note}</b></p>}</div>
+    <dl>{infos.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+  </section>
+
+  <section class="planches">
+    <Image class="large" src={bain} alt="Le jacuzzi et la douche, murs effet pierre" widths={[800, 1400, 2200]} sizes="100vw" />
+    <Image src={salon} alt="Le salon et son enseigne lumineuse en forme de cœur" widths={[600, 1200]} sizes="(max-width:760px) 100vw, 50vw" />
+    <Image src={douche} alt="Le miroir rond et la douche vitrée" widths={[600, 1200]} sizes="(max-width:760px) 100vw, 50vw" />
+    <Image class="large" src={sejour} alt="La pièce de vie, de la cuisine au salon" widths={[800, 1400, 2200]} sizes="100vw" />
+    <Image src={cuisine} alt="La cuisine noire équipée" widths={[600, 1200]} sizes="(max-width:760px) 100vw, 50vw" />
+    <Image src={table} alt="La table haute dressée pour deux" widths={[600, 1200]} sizes="(max-width:760px) 100vw, 50vw" />
+  </section>
+
+  <section class="bande">
+    <div class="entete-section"><h2>Labégude, entre Vals et Aubenas</h2><a class="bouton" href={airbnb}>Réserver sur Airbnb</a></div>
+    <div class="voies">
+      <div class="pile"><h3>Vals-les-Bains à 5 minutes</h3><p class="doux">Les thermes, les restaurants et les commerces.</p></div>
+      <div class="pile"><h3>Aubenas à 10 minutes</h3><p class="doux">La ville, ses tables et ses commerces.</p></div>
+    </div>
+    <p style="margin-top:48px">Les coulisses et les nouveautés sont sur <a href={instagram}>Instagram, @50nuances07</a>.</p>
+  </section>
+</Page>

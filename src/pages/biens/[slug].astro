@@ -1,0 +1,85 @@
+---
+import { Image } from 'astro:assets';
+import Page from '../../layouts/Page.astro';
+import Facade from '../../components/Facade.astro';
+import Bien from '../../components/Bien.astro';
+import Demande from '../../components/Demande.astro';
+import { annonces, APERCU, description, etage, euros, photosDe, pieces, prix, prixAuM2, slug, surface, telephone, titre, type Annonce } from '../../lib/annonces';
+export const getStaticPaths = () => annonces.map((a) => ({ params: { slug: slug(a) }, props: { a } }));
+const { a } = Astro.props as { a: Annonce };
+const photos = photosDe(a);
+const ecart = (b: Annonce) => Math.abs((b.prix ?? b.loyer_hc ?? 0) - (a.prix ?? a.loyer_hc ?? 0));
+const autres = annonces.filter((b) => b.id !== a.id && b.usage === a.usage).sort((x, y) => ecart(x) - ecart(y)).slice(0, 2);
+const vente = a.usage === 'Vente';
+const tel = a.contact_tel ?? telephone;
+const oui = (l: string, v: unknown): [string, string] | null => (v ? [l, String(v)] : null);
+const faits = [
+  oui('Surface', surface(a)), oui('Pièces', a.pieces), oui('Chambres', a.chambres), oui('Étage', etage(a)),
+  oui('État', a.etat), oui('Extérieur', a.exterieur?.join(', ')), oui('Toiture', a.toiture), oui('Façade', a.facade),
+  oui('Syndic', a.syndic === 'Aucun' ? 'Pas encore de syndic' : a.syndic), oui('Référence', a.reference),
+].filter((x) => !!x);
+const couts = [
+  vente ? oui('Prix', a.prix && euros(a.prix)) : oui('Loyer hors charges', a.loyer_hc && `${euros(a.loyer_hc)} / mois`),
+  vente ? oui('Prix au m²', prixAuM2(a)) : null,
+  oui('Charges', a.charges_locatives && `${euros(a.charges_locatives)} / mois`),
+  oui('Dépôt de garantie', a.depot_garantie && euros(a.depot_garantie)),
+  oui('Charges de copropriété', a.charges_copro_an && `${euros(a.charges_copro_an)} / an`),
+  !vente ? oui('Disponible', a.disponible_le ? new Date(a.disponible_le + 'T12:00').toLocaleDateString('fr-FR') : a.statut === 'Disponible' && 'Tout de suite') : null,
+].filter((x) => !!x);
+const lettres = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+const couleurs = { dpe: ['#009c6d', '#52b153', '#78bd76', '#f4e70f', '#f0b50f', '#eb8235', '#d7221f'], ges: ['#a4dbf8', '#8cb4d3', '#7792b1', '#8f8aa6', '#9a85a0', '#a07f97', '#a9789b'] };
+const etiquettes = [['Énergie', a.dpe, couleurs.dpe], ['Climat (gaz à effet de serre)', a.ges, couleurs.ges]] as const;
+const nom = `${titre(a)}${a.commune ? ` à ${a.commune}` : ''}`;
+---
+<Page titre={`${nom} | Rivollia`} description={`${prix(a)}. ${description(a)}`.slice(0, 158)} image={photos[0]?.src}
+  donnees={{ '@context': 'https://schema.org', '@type': 'RealEstateListing', name: nom, description: description(a), offers: a.prix || a.loyer_hc ? { '@type': 'Offer', price: a.prix ?? a.loyer_hc, priceCurrency: 'EUR' } : undefined }}>
+  <div class="galerie" tabindex="0" role="region" aria-label="Photos du bien">
+    {photos.length ? photos.map((p, i) => <Image src={p} alt={`Photo ${i + 1} : ${nom}`} widths={[800, 1400, 2000]} sizes="100vw" loading={i ? 'lazy' : 'eager'} />) : <Facade graine={a.id} entiere />}
+  </div>
+  <section class="bande fiche" data-id={a.id} data-direct={APERCU ? undefined : import.meta.env.PUBLIC_SUPABASE_URL} data-cle={APERCU ? undefined : import.meta.env.PUBLIC_SUPABASE_KEY}>
+    <div class="corps">
+      <div class="pile">
+        <a href={vente ? '/acheter' : '/louer'} class="doux">{vente ? 'Tous les biens à vendre' : 'Toutes les locations'}</a>
+        <h1>{titre(a)}</h1>
+        <p class="doux">{a.commune} {a.cp}</p>
+        <ul class="cles">{[surface(a), pieces(a), etage(a), a.exterieur?.join(', '), a.dpe && lettres.includes(a.dpe) && `DPE ${a.dpe}`].filter(Boolean).map((x) => <li>{x}</li>)}</ul>
+        <p class="retour" id="retire" role="status"></p>
+        <p style="white-space:pre-line">{description(a)}</p>
+      </div>
+      <div><h2>Le bien</h2><dl>{faits.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
+      {!!a.equipements?.length && <div><h2>Équipements</h2><p style="margin-top:20px">{a.equipements.join(', ')}</p></div>}
+      <div><h2>{vente ? 'Prix et charges' : 'Loyer et charges'}</h2><dl>{couts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
+      <div>
+        <h2>Diagnostic énergétique</h2>
+        {a.dpe && lettres.includes(a.dpe) ? (
+          <div class="energie">{etiquettes.map(([n, l, c]) => l && (
+            <div><span class="doux">{n} : classe {l}</span><ol class="dpe" aria-hidden="true">{lettres.map((x, i) => <li class={x === l ? 'actif' : ''} style={`background:${c[i]}`}>{x}</li>)}</ol></div>
+          ))}</div>
+        ) : <p class="doux" style="margin-top:20px">{a.dpe === 'Vierge' ? 'Diagnostic vierge : la consommation de ce bien ne peut pas être estimée en l\'état.' : 'Diagnostic en cours ou non applicable.'}</p>}
+        {a.dep_min && a.dep_max && <p style="margin-top:20px">Dépenses annuelles d'énergie estimées pour un usage standard : entre {euros(a.dep_min)} et {euros(a.dep_max)}.</p>}
+      </div>
+    </div>
+    <aside class="pile" style="justify-items:stretch">
+      <p class="prix">{prix(a)}</p>
+      {a.contact_nom && <p>Contact : {a.contact_nom}</p>}
+      {tel && <a class="bouton" href={`tel:${tel.replace(/[^+\d]/g, '')}`}>Appeler le {tel}</a>}
+      <h3>Visiter ou poser une question</h3>
+      <Demande projet={vente ? 'Acheter' : 'Louer'} bien={a.id} message="Bonjour, je souhaite visiter ce bien." />
+      {vente && <a href="/acheter#simulateur">Calculer la rentabilité</a>}
+    </aside>
+  </section>
+  {autres.length > 0 && (
+    <section class="bande">
+      <div class="entete-section"><h2>{vente ? 'Dans les mêmes prix' : 'Dans les mêmes loyers'}</h2></div>
+      <div class="grille liste">{autres.map((b) => <Bien a={b} />)}</div>
+    </section>
+  )}
+</Page>
+<script>
+  // Entre deux mises à jour du site, on vérifie dans le CRM que le bien est toujours en ligne.
+  const s = document.querySelector<HTMLElement>('.fiche[data-direct]');
+  if (s) fetch(`${s.dataset.direct}/rest/v1/rpc/annonces_site?select=id&id=eq.${s.dataset.id}`, { headers: { apikey: s.dataset.cle! } })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((l) => { if (l && !l.length) document.querySelector('#retire')!.textContent = "Ce bien n'est plus disponible. Écrivez-nous, nous en avons peut-être un autre pour vous."; })
+    .catch(() => {});
+</script>

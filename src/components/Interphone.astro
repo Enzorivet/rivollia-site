@@ -1,0 +1,86 @@
+---
+/** L'interphone : on appuie sur Acheter, Louer ou Investir, ça sonne, et l'équipe « répond » avec le formulaire. */
+import { Image } from 'astro:assets';
+import Demande from './Demande.astro';
+import repos from '../images/interphone/repos.png';
+import acheter from '../images/interphone/acheter.png';
+import louer from '../images/interphone/louer.png';
+import investir from '../images/interphone/investir.png';
+import { site } from '../config';
+import { annonces, communes, telephone } from '../lib/annonces';
+const { titre = 'Sonnez chez nous', niveau = 'h2', projet } = Astro.props as { titre?: string; /** réponse ouverte d'avance sur ce projet */ projet?: string; niveau?: 'h1' | 'h2' };
+const T = niveau;
+const boutons = [['Acheter', acheter], ['Louer', louer], ['Investir', investir]] as const;
+const commun = { widths: [600, 1200], sizes: '(max-width:860px) 100vw, 46vw', quality: 86 };
+---
+<section class="bande sonner" id="sonner" data-projet={projet}>
+  <div class="platine">
+    <Image src={repos} alt="Interphone en laiton sur un mur de pierre" {...commun} />
+    {boutons.map(([n, i]) => <Image src={i} alt="" class="allume" data-allume={n} {...commun} />)}
+    <p class="ecran" role="status"><b>Rivollia</b><span>Appuyez pour sonner</span></p>
+    {boutons.map(([n]) => <button type="button" data-sonner={n} aria-label={`Sonner pour ${n.toLowerCase()}`}></button>)}
+  </div>
+  <div class="reponse">
+    <div class="pile invite">
+      <T>{titre}</T>
+      <p class="doux">Appuyez sur Acheter, Louer ou Investir. On vous ouvre, vous nous dites ce que vous cherchez et votre message arrive à l'équipe.</p>
+      <p>{telephone && <Fragment><a href={`tel:${telephone.replace(/[^+\d]/g, '')}`}>{telephone}</a><br /></Fragment>}<a href={`mailto:${site.email}`}>{site.email}</a></p>
+    </div>
+    <div class="parler">
+      <h2 class="bonjour" tabindex="-1">Bonjour, on vous écoute</h2>
+      <Demande>
+        <div class="trois-champs">
+          <label data-pour="Acheter Louer Vendre">Ville<input data-champ="Ville" list="villes-sonner" maxlength="60" placeholder="Toutes" autocomplete="off" /></label>
+          <label data-pour={site.afficherInvestir ? 'Acheter Louer Financer' : 'Acheter Louer'}><span data-budget>Budget max. (€)</span><input data-champ="Budget maximum (€)" type="number" min="0" inputmode="numeric" /></label>
+          <label data-pour="Acheter Louer Vendre">Surface (m²)<input data-champ="Surface (m²)" type="number" min="0" inputmode="numeric" /></label>
+        </div>
+        <datalist id="villes-sonner">{communes(annonces).map((c) => <option value={c} />)}</datalist>
+      </Demande>
+    </div>
+  </div>
+</section>
+<script>
+  const zone = document.querySelector<HTMLElement>('#sonner')!, f = zone.querySelector<HTMLFormElement>('form.demande')!;
+  const projet = f.querySelector<HTMLSelectElement>('select[name=projet]')!, ecran = zone.querySelector<HTMLElement>('.ecran')!;
+  const boutons = [...zone.querySelectorAll<HTMLButtonElement>('[data-sonner]')];
+  const calme = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const ecrire = (a: string, b: string) => { ecran.children[0].textContent = a; ecran.children[1].textContent = b; };
+  const bouton = (p: string) => (p === 'Acheter' || p === 'Louer' ? p : 'Investir');
+  const allumer = (p: string) => zone.querySelectorAll<HTMLElement>('.allume').forEach((i) => i.classList.toggle('oui', i.dataset.allume === bouton(p)));
+  function champs() {
+    const p = projet.value;
+    f.querySelectorAll<HTMLElement>('[data-pour]').forEach((l) => { l.hidden = !l.dataset.pour!.split(' ').includes(p); });
+    f.querySelector('[data-budget]')!.textContent = p === 'Louer' ? 'Loyer max. (€)' : p === 'Financer' ? 'Montant (€)' : 'Budget max. (€)';
+    f.querySelector<HTMLElement>('[data-champ^="Budget"], [data-champ^="Loyer"], [data-champ^="Montant"]')!.dataset.champ = p === 'Louer' ? 'Loyer maximum (€)' : p === 'Financer' ? 'Montant (€)' : 'Budget maximum (€)';
+    allumer(p);
+  }
+  let son: AudioContext | undefined;
+  function carillon() {
+    try {
+      son ??= new AudioContext(); son.resume();
+      [[659.3, 0], [523.3, .42]].forEach(([hz, t]) => [1, 2, 3.01].forEach((k, i) => {
+        const o = son!.createOscillator(), g = son!.createGain(), d = son!.currentTime + t; o.frequency.value = hz * k;
+        g.gain.setValueAtTime(0, d); g.gain.linearRampToValueAtTime([.16, .05, .018][i], d + .008); g.gain.exponentialRampToValueAtTime(.0001, d + 1.5 / (i + 1));
+        o.connect(g).connect(son!.destination); o.start(d); o.stop(d + 1.6);
+      }));
+    } catch { /* pas de son : l'interphone marche quand même */ }
+  }
+  let minuterie = 0;
+  function repondre(p: string, entrer = true) {
+    if (projet.value !== p) projet.value = p;
+    champs(); zone.classList.remove('sonne'); zone.classList.add('ouvert'); ecrire('Bonjour', 'On vous écoute');
+    if (entrer) zone.querySelector<HTMLElement>('.bonjour')!.focus({ preventScroll: !matchMedia('(max-width:860px)').matches });
+  }
+  boutons.forEach((b) => b.addEventListener('click', () => {
+    const nom = b.dataset.sonner!, p = nom === 'Investir' ? 'Financer' : nom; clearTimeout(minuterie); carillon(); allumer(p); zone.classList.add('sonne'); ecrire(nom, 'Ça sonne…');
+    minuterie = window.setTimeout(() => repondre(p), calme ? 300 : 1300);
+  }));
+  projet.addEventListener('change', champs);
+  f.addEventListener('envoyee', () => { carillon(); ecrire('Merci', 'Message bien reçu'); champs(); });
+  // Un lien du site peut déjà dire ce que l'on veut : la réponse s'ouvre directement.
+  const voulu = decodeURIComponent(location.hash.slice(1));
+  zone.classList.add('pret');
+  if ([...projet.options].some((o) => o.value === voulu)) repondre(voulu, false);
+  else if (new URLSearchParams(location.search).has('message')) repondre(projet.value, false);
+  else if (zone.dataset.projet) repondre(zone.dataset.projet, false);
+</script>

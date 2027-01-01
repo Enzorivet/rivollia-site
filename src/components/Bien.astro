@@ -1,0 +1,19 @@
+---
+import { Image } from 'astro:assets';
+import Facade from './Facade.astro';
+import { lien, etage, photosDe, pieces, prix, surface, titre, type Annonce } from '../lib/annonces';
+/** `une` : présentée en grand. `arrivee` : première de la liste, chargée tout de suite. */
+const { a, une = false, arrivee = false } = Astro.props as { a: Annonce; une?: boolean; arrivee?: boolean };
+const [photo] = photosDe(a);
+const details = [surface(a), pieces(a), etage(a)?.toLowerCase()].filter(Boolean).join(', ');
+---
+<a class:list={['bien', { une }]} href={lien(a)} data-lieu={`${a.commune ?? ''} ${a.cp ?? ''}`} data-type={a.type} data-montant={a.prix ?? a.loyer_hc ?? ''} data-surface={a.surface ?? ''} data-pieces={a.pieces ?? ''}>
+  <div class="vue">{photo ? <Image src={photo} alt="" widths={[600, 1000, 1400]} sizes={une ? '(max-width:760px) 100vw, 64vw' : '(max-width:760px) 100vw, 46vw'} loading={arrivee ? 'eager' : 'lazy'} /> : <Facade graine={a.id} />}</div>
+  <div class="texte">
+  <div>
+    <span class="lieu">{a.commune}{a.statut === 'Sous offre' && ', sous offre'}</span>
+    <h3>{titre(a)}</h3>
+  </div>
+  <div class="ligne"><b>{prix(a)}</b><span>{details}</span></div>
+  </div>
+</a>

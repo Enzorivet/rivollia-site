@@ -1,0 +1,30 @@
+---
+/** Calcul de rentabilité brute, avec les chiffres du visiteur. */
+import { aVendre, titre, euros } from '../lib/annonces';
+---
+<section class="bande" id="simulateur">
+  <div class="entete-section"><h2>Calculez votre rentabilité brute</h2><p class="doux">Avec vos chiffres. C'est un calcul indicatif, ni une promesse de loyer ni un conseil.</p></div>
+  <form class="simulateur" id="calcul">
+    <div class="champs">
+      {aVendre.length > 0 && <label>Bien<select id="c-bien"><option value="">Autre bien</option>{aVendre.filter((a) => a.prix).map((a) => <option value={a.prix} data-id={a.id}>{titre(a)}, {euros(a.prix!)}</option>)}</select></label>}
+      <label>Prix d'achat (€)<input id="c-prix" type="number" min="0" step="500" inputmode="numeric" /></label>
+      <label>Travaux (€)<input id="c-travaux" type="number" min="0" step="500" value="0" inputmode="numeric" /></label>
+      <label>Frais de notaire (%)<input id="c-frais" type="number" min="0" max="15" step="0.1" value="8" inputmode="decimal" /></label>
+      <label>Loyer mensuel hors charges (€)<input id="c-loyer" type="number" min="0" step="10" inputmode="numeric" /></label>
+    </div>
+    <div><output id="c-resultat" for="c-prix c-travaux c-frais c-loyer">–</output><p class="doux" id="c-detail">Indiquez un prix et un loyer.</p></div>
+  </form>
+</section>
+<script>
+  import { rentabilite } from '../lib/rentabilite.mjs';
+  const $ = (i: string) => document.getElementById(i) as HTMLInputElement;
+  const bien = document.getElementById('c-bien') as HTMLSelectElement | null;
+  const calculer = () => {
+    const r = rentabilite(+$('c-prix').value, +$('c-travaux').value, +$('c-frais').value, +$('c-loyer').value);
+    $('c-resultat').value = r ? `${r.taux.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %` : '–';
+    document.getElementById('c-detail')!.textContent = r ? `${Math.round(r.loyers).toLocaleString('fr-FR')} € de loyers par an pour ${Math.round(r.cout).toLocaleString('fr-FR')} € investis, avant charges, impôts et périodes sans locataire.` : 'Indiquez un prix et un loyer.';
+  };
+  bien?.addEventListener('change', () => { $('c-prix').value = bien.value; calculer(); });
+  const f = document.getElementById('calcul')!;
+  f.addEventListener('input', calculer); f.addEventListener('submit', (e) => e.preventDefault());
+</script>

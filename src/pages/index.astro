@@ -1,0 +1,73 @@
+---
+import { Image } from 'astro:assets';
+import Page from '../layouts/Page.astro';
+import Bien from '../components/Bien.astro';
+import Chantier from '../components/Chantier.astro';
+import Realisations from '../components/Realisations.astro';
+import Carte from '../components/Carte.astro';
+import Interphone from '../components/Interphone.astro';
+import Recherche from '../components/Recherche.astro';
+import chambre from '../images/love-room/chambre.jpg';
+import equipe from '../images/equipe.jpg';
+import { site } from '../config';
+import { aLouer, aVendre, bientotAVendre, dejaLoues, euros, type Annonce } from '../lib/annonces';
+const combien = (l: Annonce[]) => `${l.length} bien${l.length > 1 ? 's' : ''}`;
+const mini = (l: (number | null | undefined)[]) => { const n = l.filter((x): x is number => !!x); return n.length ? euros(Math.round(Math.min(...n))) : null; };
+const loyer = mini(aLouer.map((a) => a.loyer_hc)), montant = mini(aVendre.map((a) => a.prix));
+const choix = [...aLouer.slice(0, 3), ...aVendre.slice(0, 3)];
+const chiffres = ([[aVendre.length, 'à vendre', '/acheter'], [aLouer.length, 'à louer', '/louer'], [bientotAVendre.length, 'bientôt à vendre', '/acheter#bientot'], [dejaLoues.filter((s) => s.suite === 'loue').length, 'logements loués', '/louer#loues']] as const).filter(([n]) => n > 0);
+---
+<Page titre="Rivollia, appartements à vendre et à louer en Ardèche" donnees={{ '@context': 'https://schema.org', '@type': 'RealEstateAgent', name: 'Rivollia', url: site.url, areaServed: 'Ardèche', sameAs: [site.instagram] }}>
+  <section id="portes" class="portes">
+    <picture class="fin"><source media="(max-aspect-ratio:1/1)" srcset="/films/p-fin.webp" /><img src="/films/l-fin.webp" alt="Immeuble contemporain aux balcons ondulants, avec trois grandes portes dorées au pied : Acheter, Louer, Investir (image de synthèse)" width="2400" height="1350" /></picture>
+    <picture class="debut"><source media="(max-aspect-ratio:1/1)" srcset="/films/p-debut.webp" /><img src="/films/l-debut.webp" alt="" width="1440" height="810" fetchpriority="high" /></picture>
+    <video class="approche" data-films="/films/" muted playsinline preload="auto" aria-hidden="true"></video>
+    <div class="accroche"><h1>On rouvre les portes</h1><p>Appartements et maisons d'Ardèche, à vendre et à louer en direct du propriétaire.</p></div>
+    <nav class="choix" aria-label="Votre projet">
+      <a href="/acheter#resultats"><b>Acheter</b><span>{aVendre.length ? <Fragment>{combien(aVendre)}{montant && `, dès ${montant}`}</Fragment> : 'En direct du propriétaire'}</span></a>
+      <a href="/louer#resultats"><b>Louer</b><span>{aLouer.length ? <Fragment>{combien(aLouer)}{loyer && `, dès ${loyer} / mois`}</Fragment> : 'Prêt à habiter'}</span></a>
+      <a href={site.afficherInvestir ? '/investir' : '/contact#Financer'}><b>Investir</b><span>{site.afficherInvestir ? 'Prêter pour un chantier' : 'Parlons-en'}</span></a>
+    </nav>
+  </section>
+  <div class="cherche"><Recherche accueil /></div>
+
+  {chiffres.length > 1 && <ul class="chiffres">{chiffres.map(([n, t, h]) => <li><a href={h}><b>{n}</b><span>{t}</span></a></li>)}</ul>}
+
+  <section class="phrase"><p><span>Nous achetons des immeubles que plus personne ne regarde. Nous les rénovons pièce par pièce. Puis nous vous ouvrons la porte.</span></p></section>
+
+  {choix.length > 0 && (
+    <section class="bande">
+      <div class="entete-section"><h2>Les biens du moment</h2><p class="liens"><a href="/louer">Tout à louer</a><a href="/acheter">Tout à vendre</a></p></div>
+      <div class="grille trois">{choix.map((a) => <Bien a={a} />)}</div>
+    </section>
+  )}
+
+  <Chantier titre="De la dalle brute à la salle de bain" texte="Nous achetons, nous rénovons, puis nous vendons ou nous louons nous-mêmes. Ces images viennent d'un vrai chantier." />
+
+  <section class="bande">
+    <div class="entete-section"><h2>Avant, après</h2><p class="doux">Faites glisser la ligne dorée.</p></div>
+    <Realisations />
+  </section>
+
+  <Carte />
+
+  <Interphone />
+
+  <section class="bande voies">
+    {site.afficherInvestir && <div class="pile"><h2>Investir, c'est prêter pour un chantier</h2><p class="doux">Un immeuble précis, un contrat, une échéance, et une équipe que vous rencontrez avant de décider.</p><a class="bouton" href="/investir">Comprendre comment</a></div>}
+    <div class="pile"><h2>Vous vendez un immeuble ?</h2><p class="doux">Nous cherchons des immeubles à rénover en Ardèche, en l'état.</p><a class="bouton clair" href="/contact#Vendre">Nous le proposer</a></div>
+  </section>
+
+  <section class="sejour">
+    <Image src={chambre} alt="La chambre de la Love Room, mur végétal et cœur lumineux" widths={[600, 1200, 2000]} sizes="(max-width:860px) 100vw, 62vw" />
+    <div class="pile"><h2>Une nuit à deux, à Labégude</h2><p class="doux">50 Nuances d'Ardèche, notre Love Room avec jacuzzi privatif, à cinq minutes de Vals-les-Bains.</p><a class="bouton" href="/love-room">Découvrir la Love Room</a></div>
+  </section>
+
+  <section class="equipe">
+    <Image src={equipe} alt="Toute l'équipe Rivollia réunie à Vals-les-Bains, Enzo Rivet au centre" widths={[800, 1400, 2027]} sizes="100vw" quality={88} />
+    <div class="bande"><h2>Une équipe d'ici, autour d'Enzo Rivet</h2><div class="pile"><p class="doux">Rivollia est née à Aubenas en 2022. Nous achetons, rénovons et vendons nous-mêmes : vous parlez à ceux qui connaissent le bâtiment.</p><p class="liens"><a href="/groupe">Découvrir le groupe</a><a href={site.instagram}>Suivre les chantiers sur Instagram</a></p></div></div>
+  </section>
+</Page>
+<script>
+  import '../lib/portes.js';
+</script>

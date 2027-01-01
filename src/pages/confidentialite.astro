@@ -1,0 +1,13 @@
+---
+import Page from '../layouts/Page.astro';
+import { site } from '../config';
+---
+<Page titre="Données personnelles | Rivollia" indexer={false}>
+  <section class="bande texte-long">
+    <h1>Données personnelles</h1>
+    <p>Quand vous nous écrivez, nous gardons votre nom, votre e-mail, votre téléphone et votre message dans notre outil interne, pour vous répondre et vous proposer des biens qui correspondent à votre demande.</p>
+    <p>Seule l'équipe Rivollia y a accès. Ces informations sont hébergées en France, à Paris, et ne sont pas vendues. Elles sont gardées trois ans au plus après notre dernier échange.</p>
+    <p>Vous pouvez demander à les voir, les corriger ou les faire effacer en écrivant à {site.legal.emailContact || '[adresse à compléter]'}. Vous pouvez aussi saisir la CNIL sur <a href="https://www.cnil.fr">cnil.fr</a>.</p>
+    <p>Ce site n'utilise ni publicité, ni cookie de suivi.</p>
+  </section>
+</Page>

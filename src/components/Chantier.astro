@@ -1,0 +1,16 @@
+---
+/** La vraie vidéo d'un chantier, avant puis après, à côté d'un texte. */
+const { titre, texte, niveau: T = 'h2' } = Astro.props as { titre: string; texte: string; niveau?: 'h1' | 'h2' };
+---
+<section class="bande chantier">
+  <div class="pile"><T>{titre}</T><p class="doux">{texte}</p><slot /><button type="button" class="lecture" data-lecture>Mettre la vidéo en pause</button></div>
+  <video src="/films/chantier.mp4" poster="/films/chantier.webp" width="720" height="1280" muted loop playsinline preload="metadata" aria-label="Le même appartement, brut puis rénové"></video>
+</section>
+<script>
+  const v = document.querySelector<HTMLVideoElement>('.chantier video')!, b = document.querySelector<HTMLButtonElement>('[data-lecture]')!;
+  let voulue = !matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const dire = () => { b.textContent = voulue ? 'Mettre la vidéo en pause' : 'Lire la vidéo'; };
+  new IntersectionObserver(([e]) => { if (e.isIntersecting && voulue) v.play().catch(() => { voulue = false; dire(); }); else v.pause(); }, { threshold: .3 }).observe(v);
+  b.addEventListener('click', () => { voulue = v.paused; dire(); if (voulue) v.play(); else v.pause(); });
+  dire();
+</script>
