@@ -33,6 +33,7 @@ def texte(t,x,z,h,y,m,al='LEFT',esp=1.2,ep=.0004):
 # mur en grandes dalles, joints fins
 for i in range(-3,4):
     for j in range(-3,4):boite(i*.62+.31+(j%2)*.15,.05,j*.31+.155,.617,.1,.307,PIERRE,.0012)
+boite(0,.06,0,6,.114,4,mat('joint',(.50,.47,.42),.8),0) # fond des joints, sinon ils sont noirs
 # platine
 L,H=.170,.400;boite(0,-.006,0,L,.012,H,OR,.0028).name='platine'
 for x in(-1,1):
