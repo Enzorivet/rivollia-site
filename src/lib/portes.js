@@ -13,7 +13,6 @@ if (section) {
   const sources = (v, n) => { v.replaceChildren(...[['mp4', 'video/mp4'], ['webm', 'video/webm']].map(([e, type]) => Object.assign(document.createElement('source'), { src: `${base}${n}.${e}`, type }))); v.load(); };
   function placer() {
     const W = section.clientWidth, H = section.clientHeight, z = Math.max(W / f.w, H / f.h), x = (W - f.w * z) / 2, y = (H - f.h * z) / 2;
-    choix.style.setProperty('--ecart', `${(f.x[1] - f.x[0]) * f.w * z - 8}px`);
     portes.forEach((a, i) => Object.assign(a.style, { left: `${x + (f.x[i] - f.l) * f.w * z}px`, top: `${y + f.haut * f.h * z}px`, width: `${2 * f.l * f.w * z}px`, height: `${(f.bas - f.haut) * f.h * z}px` }));
   }
   const entrees = [];
