@@ -53,7 +53,7 @@ Avec Claude Code : ouvrir ce dépôt et demander « lis le README et continue »
 - [ ] Page Investir : retirée (`afficherInvestir: false` dans `src/config.ts`). Voir avec Enzo avant de la remettre. Le calcul de rentabilité est dans Acheter
 - [x] Hébergeur : Hostinger, site rivollia.com. `.github/workflows/actualiser.yml` construit le site (toutes les 2 heures et à chaque modification de `main`) et l'envoie dans la branche `en-ligne`, celle que Hostinger affiche
 - [ ] Relier GitHub à Hostinger pour que chaque mise à jour de `en-ligne` s'affiche toute seule
-- [ ] Brancher rivollia.com
+- [x] rivollia.com est branché (ligne A chez Squarespace). Les lignes MX (e-mails Google) ne doivent pas être touchées
 - [x] E-mail pour chaque demande : `supabase/demandes_email.sql` est installé et le service d'e-mails du CRM est activé. Essai réussi
 - [ ] Essayer l'envoi réel d'une demande depuis le site en ligne.
 - [ ] Remplacer les photos de location qui portent un filigrane
