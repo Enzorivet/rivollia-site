@@ -1,21 +1,46 @@
 ---
-/** Une photo avant, une photo après, et une ligne à faire glisser entre les deux. */
+/** Une photo avant, une photo après, et une ligne qui suit exactement le doigt. Un bouton montre les deux photos entières. */
 import { Image } from 'astro:assets';
-interface Props { avant: ImageMetadata; apres: ImageMetadata; titre: string; texte: string; cadre?: string; cadreApres?: string }
-const { avant, apres, titre, texte, cadre = '50% 60%', cadreApres = '50% 60%' } = Astro.props;
-const commun = { widths: [500, 900, 1400], sizes: '(max-width:860px) 100vw, 46vw', quality: 86 };
+interface Props { avant: ImageMetadata; apres: ImageMetadata; titre: string; texte: string; cadre?: string; cadreApres?: string; /** forme du cadre, selon les photos */ forme?: string }
+const { avant, apres, titre, texte, cadre = '50% 50%', cadreApres = '50% 50%', forme = '1/1' } = Astro.props;
+const commun = { widths: [500, 900, 1400, 2000], sizes: '(max-width:860px) 130vw, 760px', quality: 92 };
 ---
 <figure class="comparer">
-  <div class="toile">
-    <Image src={apres} alt={`${titre}, après les travaux`} style={`object-position:${cadreApres}`} {...commun} />
-    <Image src={avant} alt={`${titre}, avant les travaux`} style={`object-position:${cadre}`} class="avant" {...commun} />
-    <span class="mot" aria-hidden="true">Avant</span><span class="mot fin" aria-hidden="true">Après</span><i aria-hidden="true"></i>
+  <div class="toile" style={`aspect-ratio:${forme}`}>
+    <Image src={apres} alt={`${titre}, après les travaux`} style={`object-position:${cadreApres}`} draggable="false" {...commun} />
+    <Image src={avant} alt={`${titre}, avant les travaux`} style={`object-position:${cadre}`} class="avant" draggable="false" {...commun} />
+    <span class="mot" aria-hidden="true">Avant</span><span class="mot fin" aria-hidden="true">Après</span>
     <input type="range" min="0" max="100" value="50" aria-label={`Comparer avant et après, ${titre}`} />
+    <i aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" /></svg></i>
   </div>
-  <figcaption><b>{titre}</b><span>{texte}</span></figcaption>
+  <figcaption><b>{titre}</b><span>{texte}</span><button type="button" class="entieres">Voir les photos entières</button></figcaption>
+  <dialog aria-label={`${titre}, photos entières`}>
+    <button type="button" class="fermer">Fermer</button>
+    <div><p>Avant</p><Image src={avant} alt={`${titre}, avant les travaux`} {...commun} sizes="(max-width:860px) 100vw, 50vw" /></div>
+    <div><p>Après</p><Image src={apres} alt={`${titre}, après les travaux`} {...commun} sizes="(max-width:860px) 100vw, 50vw" /></div>
+  </dialog>
 </figure>
 <script>
-  for (const c of document.querySelectorAll<HTMLElement>('.comparer')) c.querySelector('input')!.addEventListener('input', (e) => {
-    c.classList.add('tenu'); c.style.setProperty('--p', `${(e.target as HTMLInputElement).value}%`);
-  });
+  const vus = new IntersectionObserver((l) => l.forEach((e) => { if (e.isIntersecting) { vus.unobserve(e.target); e.target.classList.add('montre'); } }), { threshold: .6 });
+  for (const c of document.querySelectorAll<HTMLElement>('.comparer')) {
+    const toile = c.querySelector<HTMLElement>('.toile')!, champ = c.querySelector('input')!, boite = c.querySelector('dialog')!;
+    let prise: number | null = null, ecart = 0, p = 50;
+    const poser = (v: number) => { p = Math.min(100, Math.max(0, v)); c.classList.remove('montre'); c.classList.add('tenu'); toile.style.setProperty('--p', `${p}%`); champ.value = String(Math.round(p)); toile.toggleAttribute('data-debut', p < 22); toile.toggleAttribute('data-fin', p > 78); };
+    const lire = (e: PointerEvent) => { const r = toile.getBoundingClientRect(); return ((e.clientX - r.left) / r.width) * 100; };
+    toile.addEventListener('pointerdown', (e) => {
+      if (e.button) return;
+      // La ligne saisie ne saute pas ; touchée ailleurs, elle vient sous le doigt dès qu'il glisse.
+      prise = e.pointerId; const v = lire(e), largeur = toile.clientWidth;
+      p = parseFloat(getComputedStyle(toile).getPropertyValue('--p')) || p;
+      ecart = Math.abs(v - p) * largeur / 100 < 34 ? v - p : 0;
+      if (e.pointerType === 'mouse') { toile.setPointerCapture(e.pointerId); poser(v - ecart); }
+    });
+    toile.addEventListener('pointermove', (e) => { if (e.pointerId !== prise) return; if (!toile.hasPointerCapture(e.pointerId)) toile.setPointerCapture(e.pointerId); poser(lire(e) - ecart); });
+    const lacher = (e: PointerEvent) => { if (e.pointerId === prise) prise = null; };
+    toile.addEventListener('pointerup', lacher); toile.addEventListener('pointercancel', lacher);
+    champ.addEventListener('input', () => poser(+champ.value));
+    c.querySelector('.entieres')!.addEventListener('click', () => boite.showModal());
+    boite.addEventListener('click', (e) => { if (e.target === boite || (e.target as HTMLElement).classList.contains('fermer')) boite.close(); });
+    vus.observe(toile);
+  }
 </script>

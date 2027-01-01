@@ -12,4 +12,4 @@ for x in quoi:
     if x[1]=='a':
         film(v+'a',v,20,33);image(v+'a00',v+'-debut');image(v+'-fin' if os.path.exists(f'{B}/im/{v}-fin.png') else v+'a27',v+'-fin')
     else:
-        for d in '012':film(v+d,v+d,23)
+        for d in '01':film(v+d,v+d,23)

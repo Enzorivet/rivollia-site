@@ -1,16 +1,15 @@
 ---
-/** L'interphone : on appuie sur Acheter, Louer ou Investir, ça sonne, et l'équipe « répond » avec le formulaire. */
+/** L'interphone : on appuie sur Acheter ou Louer, ça sonne, et l'équipe « répond » avec le formulaire. */
 import { Image } from 'astro:assets';
 import Demande from './Demande.astro';
 import repos from '../images/interphone/repos.png';
 import acheter from '../images/interphone/acheter.png';
 import louer from '../images/interphone/louer.png';
-import investir from '../images/interphone/investir.png';
 import { site } from '../config';
 import { annonces, communes, telephone } from '../lib/annonces';
 const { titre = 'Sonnez chez nous', niveau = 'h2', projet } = Astro.props as { titre?: string; /** réponse ouverte d'avance sur ce projet */ projet?: string; niveau?: 'h1' | 'h2' };
 const T = niveau;
-const boutons = [['Acheter', acheter], ['Louer', louer], ['Investir', investir]] as const;
+const boutons = [['Acheter', acheter], ['Louer', louer]] as const;
 const commun = { widths: [600, 1200], sizes: '(max-width:860px) 100vw, 46vw', quality: 86 };
 ---
 <section class="bande sonner" id="sonner" data-projet={projet}>
@@ -23,7 +22,7 @@ const commun = { widths: [600, 1200], sizes: '(max-width:860px) 100vw, 46vw', qu
   <div class="reponse">
     <div class="pile invite">
       <T>{titre}</T>
-      <p class="doux">Appuyez sur Acheter, Louer ou Investir. On vous ouvre, vous nous dites ce que vous cherchez et votre message arrive à l'équipe.</p>
+      <p class="doux">Appuyez sur Acheter ou Louer. On vous ouvre, vous nous dites ce que vous cherchez et votre message arrive à l'équipe.</p>
       <p>{telephone && <Fragment><a href={`tel:${telephone.replace(/[^+\d]/g, '')}`}>{telephone}</a><br /></Fragment>}<a href={`mailto:${site.email}`}>{site.email}</a></p>
     </div>
     <div class="parler">
@@ -45,8 +44,7 @@ const commun = { widths: [600, 1200], sizes: '(max-width:860px) 100vw, 46vw', qu
   const boutons = [...zone.querySelectorAll<HTMLButtonElement>('[data-sonner]')];
   const calme = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const ecrire = (a: string, b: string) => { ecran.children[0].textContent = a; ecran.children[1].textContent = b; };
-  const bouton = (p: string) => (p === 'Acheter' || p === 'Louer' ? p : 'Investir');
-  const allumer = (p: string) => zone.querySelectorAll<HTMLElement>('.allume').forEach((i) => i.classList.toggle('oui', i.dataset.allume === bouton(p)));
+    const allumer = (p: string) => zone.querySelectorAll<HTMLElement>('.allume').forEach((i) => i.classList.toggle('oui', i.dataset.allume === p));
   function champs() {
     const p = projet.value;
     f.querySelectorAll<HTMLElement>('[data-pour]').forEach((l) => { l.hidden = !l.dataset.pour!.split(' ').includes(p); });
@@ -69,11 +67,16 @@ const commun = { widths: [600, 1200], sizes: '(max-width:860px) 100vw, 46vw', qu
   function repondre(p: string, entrer = true) {
     if (projet.value !== p) projet.value = p;
     champs(); zone.classList.remove('sonne'); zone.classList.add('ouvert'); ecrire('Bonjour', 'On vous écoute');
-    if (entrer) zone.querySelector<HTMLElement>('.bonjour')!.focus({ preventScroll: !matchMedia('(max-width:860px)').matches });
+    if (!entrer) return;
+    // On descend en plein dans le formulaire : il occupe tout l'écran du téléphone, sous l'en-tête effacé.
+    const parler = zone.querySelector<HTMLElement>('.parler')!, petit = matchMedia('(max-width:860px)').matches;
+    let haut = 0; for (let e: HTMLElement | null = parler; e; e = e.offsetParent as HTMLElement | null) haut += e.offsetTop; // sans l'effet d'apparition
+    zone.querySelector<HTMLElement>('.bonjour')!.focus({ preventScroll: true });
+    if (petit || haut < scrollY + 90 || haut > scrollY + innerHeight * .5) scrollTo({ top: haut - (petit ? 24 : 110), behavior: calme ? 'instant' : 'smooth' });
   }
   boutons.forEach((b) => b.addEventListener('click', () => {
-    const nom = b.dataset.sonner!, p = nom === 'Investir' ? 'Financer' : nom; clearTimeout(minuterie); carillon(); allumer(p); zone.classList.add('sonne'); ecrire(nom, 'Ça sonne…');
-    minuterie = window.setTimeout(() => repondre(p), calme ? 300 : 1300);
+    const p = b.dataset.sonner!; clearTimeout(minuterie); carillon(); allumer(p); zone.classList.add('sonne'); ecrire(p, 'Ça sonne…');
+    minuterie = window.setTimeout(() => repondre(p), calme ? 200 : 800);
   }));
   projet.addEventListener('change', champs);
   f.addEventListener('envoyee', () => { carillon(); ecrire('Merci', 'Message bien reçu'); champs(); });

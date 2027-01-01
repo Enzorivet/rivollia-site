@@ -1,4 +1,4 @@
-// L'immeuble de l'accueil. Un film avance jusqu'aux trois portes ; un clic en ouvre une et l'on entre.
+// L'immeuble de l'accueil. Un film avance jusqu'aux deux portes ; un clic en ouvre une et l'on entre.
 // Films et images calculés avec Blender : voir « Immeuble de l'accueil » dans le README.
 const section = document.getElementById('portes');
 if (section) {
@@ -6,8 +6,8 @@ if (section) {
   const film = section.querySelector('video'), choix = section.querySelector('.choix'), portes = [...choix.children], base = film.dataset.films;
   // Place des portes dans la dernière image : centres, demi-largeur, haut (sous le nom) et bas, en fractions de l'image.
   const formats = {
-    l: { w: 1440, h: 810, x: [.262, .5, .738], l: .075, haut: .33, bas: .735 },
-    p: { w: 640, h: 1000, x: [.172, .5, .828], l: .096, haut: .538, bas: .724 },
+    l: { w: 1440, h: 810, x: [.324, .676], l: .082, haut: .33, bas: .765 },
+    p: { w: 800, h: 1250, x: [.215, .785], l: .135, haut: .48, bas: .74 },
   };
   const nom = matchMedia('(max-aspect-ratio:1/1)').matches ? 'p' : 'l', f = formats[nom];
   const sources = (v, n) => { v.replaceChildren(...[['mp4', 'video/mp4'], ['webm', 'video/webm']].map(([e, type]) => Object.assign(document.createElement('source'), { src: `${base}${n}.${e}`, type }))); v.load(); };
@@ -20,21 +20,26 @@ if (section) {
   let pris = false;
   function arrive() {
     if (section.classList.contains('la')) return;
-    section.classList.add('la'); try { sessionStorage.setItem('immeuble', '1'); } catch { /* navigation privée */ }
+    section.classList.add('la');
     if (calme) return;
-    // Les trois ouvertures se chargent dès que l'on est devant les portes : le clic répond tout de suite.
+    // Les deux ouvertures se chargent dès que l'on est devant les portes : le clic répond tout de suite.
     portes.forEach((_, i) => { const v = Object.assign(document.createElement('video'), { muted: true, playsInline: true, preload: 'auto', className: 'entree' }); v.setAttribute('aria-hidden', 'true'); sources(v, nom + i); v.lastChild.addEventListener('error', () => { entrees[i] = null; }); choix.before(v); entrees[i] = v; });
   }
-  let vu = false; try { vu = !!sessionStorage.getItem('immeuble'); } catch { /* navigation privée */ }
+  // Le zoom se rejoue à chaque arrivée sur l'accueil, sauf avec le bouton « Retour » du navigateur.
+  const vu = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
   placer(); addEventListener('resize', placer);
   if (calme || vu) arrive();
   else {
-    film.addEventListener('playing', () => section.classList.add('avance'), { once: true });
+    // Lecture automatique refusée (iPhone en économie d'énergie) ou film trop long à venir : même zoom avec les deux images.
+    const zoomer = () => { if (/avance|zoome|la/.test(section.className.replace('portes', ''))) return; film.pause(); section.classList.add('zoome'); setTimeout(arrive, 3300); };
+    film.addEventListener('timeupdate', () => film.currentTime > 0 && !section.classList.contains('zoome') && section.classList.add('avance'));
     film.addEventListener('ended', arrive, { once: true });
     sources(film, nom);
-    film.lastChild.addEventListener('error', arrive);
-    film.play().catch(arrive); // lecture automatique refusée (économie d'énergie) : on arrive directement devant les portes
-    setTimeout(() => section.classList.contains('avance') || arrive(), 6000);
+    film.lastChild.addEventListener('error', zoomer);
+    film.play().catch(zoomer);
+    setTimeout(zoomer, 3500);
+    // Pressé ? Un toucher pendant le film mène tout de suite devant les portes.
+    section.addEventListener('click', () => { if (!section.classList.contains('la')) arrive(); });
   }
 
   function entrer(n, adresse) {

@@ -59,4 +59,4 @@ if __name__=='__main__' and len(sys.argv)>1:
     for v in 'lp':
         if q==v+'a':film(v,f'film/{v}a',KA(v),lambda x:approche(v,x),-1,150,lambda x:x)
         if q==v+'d':
-            for d in range(3):film(v,f'film/{v}{d}',KD(v,d),lambda x:entree(v,d,x),d,48,lambda x:x)
+            for d in range(2):film(v,f'film/{v}{d}',KD(v,d),lambda x:entree(v,d,x),d,48,lambda x:x)

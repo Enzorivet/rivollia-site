@@ -3,7 +3,7 @@ import { APERCU } from '../lib/annonces';
 import { site } from '../config';
 interface Props { projet?: string; bien?: string; message?: string; /** sans champ message, pour « Me prévenir » */ court?: boolean }
 const { projet, bien, message = '', court = false } = Astro.props;
-const projets = [['Acheter', 'Acheter un bien'], ['Louer', 'Louer un logement'], ['Financer', 'Investir avec vous'], ['Vendre', 'Vous vendre un immeuble']];
+const projets = [['Acheter', 'Acheter un bien'], ['Louer', 'Louer un logement'], ...(site.afficherInvestir ? [['Financer', 'Investir avec vous']] : []), ['Vendre', 'Vous vendre un immeuble']];
 ---
 <form class="demande" data-bien={bien} data-demo={APERCU ? '' : undefined} data-url={import.meta.env.PUBLIC_SUPABASE_URL} data-cle={import.meta.env.PUBLIC_SUPABASE_KEY} data-email={site.email}>
   {projet

@@ -44,8 +44,8 @@ for k in range(5):boite(.028,-.0121,.166-k*.008,.072,.0012,.0028,MAT,.0006)
 # écran : le texte vient du site
 boite(0,-.0125,.075,.138,.003,.066,SOMBRE,.0012);boite(0,-.0135,.075,.132,.003,.060,NOIR,.0010)
 # boutons
-Y=[-.005,-.070,-.135];LED=[]
-for z,t in zip(Y,('ACHETER','LOUER','INVESTIR')):
+Y=[-.030,-.110];LED=[]
+for z,t in zip(Y,('ACHETER','LOUER')):
     a=anneau(-.045,-.0125,z,.0215,.0016,mat('anneau'+t,(1,.80,.50),.4));b=rond(-.045,-.0145,z,.0185,.008,OR,.0016);LED.append((a,b));b.name='bouton'
     texte(t,-.012,z,.0118,-.0122,NOIR)
 # lumières : fin d'après-midi rasante, grand ciel doux
@@ -59,7 +59,7 @@ cam=bpy.data.cameras.new('c');co=bpy.data.objects.new('c',cam);C.objects.link(co
 r=S.render;r.engine='CYCLES';S.cycles.device='CPU';S.cycles.use_denoising=True;S.cycles.use_adaptive_sampling=True;S.cycles.adaptive_threshold=.03;S.view_settings.view_transform='AgX';S.view_settings.look='AgX - Medium High Contrast';S.view_settings.exposure=.15
 k=float(sys.argv[1]) if len(sys.argv)>1 else 1
 r.resolution_x=int(1200*k);r.resolution_y=int(1440*k);S.cycles.samples=int(96*k)
-for n in ([-1,0,1,2] if k==1 else [1]):
+for n in ([-1,0,1] if k==1 else [1]):
     for i,(a,b) in enumerate(LED):
         q=a.data.materials[0].node_tree.nodes['Principled BSDF'];q.inputs['Emission Color'].default_value=(1,.74,.38,1);q.inputs['Emission Strength'].default_value=9 if i==n else .0;b.location.y=-.0125 if i==n else -.0145
     f=f"im/{'sonnette' if k==1 else 'essai'}{n+1}.png";r.filepath=os.path.abspath(f);bpy.ops.render.render(write_still=True);print(f,flush=True)

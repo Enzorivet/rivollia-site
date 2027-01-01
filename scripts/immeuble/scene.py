@@ -98,8 +98,8 @@ for k in range(NE+1):
         for y in(3.4,15):
             if rng.random()<.62:plaf.box((x,y,zt-.03),(1.5,.5,.04))
 fins.go('lames',OR);mont.go('montants',ORS);cloi.go('cloisons',INT);rid.go('rideaux',RIDEAU);noy.go('noyau',BOIS);plaf.go('plafonniers',LUM)
-# --- socle à trois portes
-PX=(-8.2,0,8.2);LP=2.15;HP=5.9;PROF=2.4
+# --- socle à deux portes
+PX=(-5.4,5.4);LP=2.15;HP=5.9;PROF=2.4
 def arche(x,l,h,n=40):
     r=l;pts=[(x-l,-.6),(x-l,h-r)]
     pts+=[(x-l*math.cos(t),h-r+r*math.sin(t)) for t in np.linspace(0,math.pi,n)[1:-1]]
@@ -155,7 +155,7 @@ def texte(t,x,z,taille,y=-.09,ep=.035,m=OR,esp=1.25):
     c=bpy.data.curves.new(t,'FONT');c.body=t;c.font=F;c.size=taille;c.extrude=ep;c.align_x='CENTER';c.space_character=esp;c.bevel_depth=.004;c.materials.append(m)
     o=bpy.data.objects.new(t,c);C.objects.link(o);o.location=(x,y,z);o.rotation_euler=(math.pi/2,0,0);return o
 F=bpy.data.fonts.load(os.path.abspath('m.ttf'))
-for t,x in zip(('ACHETER','LOUER','INVESTIR'),PX):texte(t,x,6.68,.86,m=ORS)
+for t,x in zip(('ACHETER','LOUER'),PX):texte(t,x,6.74,1.05,m=ORS)
 texte('RIVOLLIA',0,Z0+.38,1.5,y=-1.1,ep=.09,esp=1.5).name='enseigne'
 # --- parvis
 def dallage():

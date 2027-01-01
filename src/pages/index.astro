@@ -8,6 +8,8 @@ import Carte from '../components/Carte.astro';
 import Interphone from '../components/Interphone.astro';
 import Recherche from '../components/Recherche.astro';
 import chambre from '../images/love-room/chambre.jpg';
+import murs from '../images/jaures89-avant.jpg';
+import valises from '../images/apres.jpg';
 import equipe from '../images/equipe.jpg';
 import { site } from '../config';
 import { aLouer, aVendre, bientotAVendre, dejaLoues, euros, type Annonce } from '../lib/annonces';
@@ -19,21 +21,23 @@ const chiffres = ([[aVendre.length, 'à vendre', '/acheter'], [aLouer.length, '�
 ---
 <Page titre="Rivollia, appartements à vendre et à louer en Ardèche" donnees={{ '@context': 'https://schema.org', '@type': 'RealEstateAgent', name: 'Rivollia', url: site.url, areaServed: 'Ardèche', sameAs: [site.instagram] }}>
   <section id="portes" class="portes">
-    <picture class="fin"><source media="(max-aspect-ratio:1/1)" srcset="/films/p-fin.webp" /><img src="/films/l-fin.webp" alt="Immeuble contemporain aux balcons ondulants, avec trois grandes portes dorées au pied : Acheter, Louer, Investir (image de synthèse)" width="2400" height="1350" /></picture>
+    <picture class="fin"><source media="(max-aspect-ratio:1/1)" srcset="/films/p-fin.webp" /><img src="/films/l-fin.webp" alt="Immeuble contemporain aux balcons ondulants, avec deux grandes portes dorées au pied : Acheter et Louer (image de synthèse)" width="2400" height="1350" /></picture>
     <picture class="debut"><source media="(max-aspect-ratio:1/1)" srcset="/films/p-debut.webp" /><img src="/films/l-debut.webp" alt="" width="1440" height="810" fetchpriority="high" /></picture>
     <video class="approche" data-films="/films/" muted playsinline preload="auto" aria-hidden="true"></video>
-    <div class="accroche"><h1>On rouvre les portes</h1><p>Appartements et maisons d'Ardèche, à vendre et à louer en direct du propriétaire.</p></div>
+    <div class="accroche"><h1>On rouvre les portes</h1><p>Acheter ou louer en Ardèche, en direct du propriétaire.</p></div>
     <nav class="choix" aria-label="Votre projet">
       <a href="/acheter#resultats"><b>Acheter</b><span>{aVendre.length ? <Fragment>{combien(aVendre)}{montant && `, dès ${montant}`}</Fragment> : 'En direct du propriétaire'}</span></a>
       <a href="/louer#resultats"><b>Louer</b><span>{aLouer.length ? <Fragment>{combien(aLouer)}{loyer && `, dès ${loyer} / mois`}</Fragment> : 'Prêt à habiter'}</span></a>
-      <a href={site.afficherInvestir ? '/investir' : '/contact#Financer'}><b>Investir</b><span>{site.afficherInvestir ? 'Prêter pour un chantier' : 'Parlons-en'}</span></a>
     </nav>
   </section>
   <div class="cherche"><Recherche accueil /></div>
 
   {chiffres.length > 1 && <ul class="chiffres">{chiffres.map(([n, t, h]) => <li><a href={h}><b>{n}</b><span>{t}</span></a></li>)}</ul>}
 
-  <section class="phrase"><p><span>Nous achetons des immeubles que plus personne ne regarde. Nous les rénovons pièce par pièce. Puis nous vous ouvrons la porte.</span></p></section>
+  <section class="phrase">
+    <p>On sauve de vieux murs <Image src={murs} alt="" widths={[240, 480]} sizes="200px" quality={88} /> <span>et vous y posez vos valises <Image src={valises} alt="" widths={[240, 480]} sizes="200px" quality={88} /></span></p>
+    <p class="doux">Achat, travaux, vente et location : tout se passe chez nous, en Ardèche.</p>
+  </section>
 
   {choix.length > 0 && (
     <section class="bande">
@@ -44,7 +48,7 @@ const chiffres = ([[aVendre.length, 'à vendre', '/acheter'], [aLouer.length, '�
 
   <Chantier titre="De la dalle brute à la salle de bain" texte="Nous achetons, nous rénovons, puis nous vendons ou nous louons nous-mêmes. Ces images viennent d'un vrai chantier." />
 
-  <section class="bande">
+  <section class="bande avant-apres">
     <div class="entete-section"><h2>Avant, après</h2><p class="doux">Faites glisser la ligne dorée.</p></div>
     <Realisations />
   </section>
