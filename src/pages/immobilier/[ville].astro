@@ -1,0 +1,52 @@
+---
+import Page from '../../layouts/Page.astro';
+import Bien from '../../components/Bien.astro';
+import Suivis from '../../components/Suivis.astro';
+import Realisations from '../../components/Realisations.astro';
+import { aLouer, aVendre, bientotAVendre, dejaLoues, euros } from '../../lib/annonces';
+import { villes, type Ville } from '../../lib/villes';
+import { site } from '../../config';
+export const getStaticPaths = () => villes.map((v) => ({ params: { ville: v.slug }, props: { v } }));
+const { v } = Astro.props as { v: Ville };
+const ici = <T extends { commune: string | null }>(l: T[]) => l.filter((x) => x.commune === v.nom);
+const vendre = ici(aVendre), louer = ici(aLouer), bientot = ici(bientotAVendre), loues = ici(dejaLoues).filter((s) => s.suite === 'loue');
+const ailleurs = villes.filter((x) => x !== v);
+const bornes = (l: number[]) => (l.length ? (Math.min(...l) === Math.max(...l) ? euros(l[0]) : `de ${euros(Math.min(...l))} à ${euros(Math.max(...l))}`) : null);
+const prixVente = bornes(vendre.map((a) => a.prix).filter((p): p is number => !!p));
+const loyers = bornes(louer.map((a) => a.loyer_hc).filter((p): p is number => !!p));
+const resume = [vendre.length && `${vendre.length} à vendre`, louer.length && `${louer.length} à louer`, bientot.length && `${bientot.length} bientôt à vendre`].filter(Boolean).join(', ');
+const questions = [
+  prixVente && [`À quel prix acheter à ${v.nom} avec Rivollia ?`, `Nos biens à vendre y vont aujourd'hui ${prixVente.startsWith('de') ? prixVente : `à ${prixVente}`}. Le prix dépend surtout de la surface et des travaux à prévoir.`],
+  loyers && [`Combien coûte une location ?`, `${louer.length > 1 ? `Nos logements libres à ${v.nom} sont proposés` : `Notre logement libre à ${v.nom} est proposé`} ${loyers.startsWith('de') ? loyers : `à ${loyers}`} par mois, hors charges.`],
+  [`Comment visiter ?`, `Ouvrez la fiche du bien et envoyez votre demande, ou sonnez depuis la page Contact. C'est l'équipe Rivollia qui vous répond.`],
+  [`Rien ne vous convient ?`, `Laissez-nous votre recherche. De nouveaux logements arrivent au fil des chantiers.`],
+].filter((x) => !!x) as [string, string][];
+---
+<Page titre={`Immobilier à ${v.nom} : appartements à vendre et à louer | Rivollia`} description={`Acheter ou louer à ${v.nom}${resume ? ` : ${resume}` : ''}. Appartements et maisons rénovés ou à rénover, avec l'équipe Rivollia.`}
+  donnees={{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Accueil', item: site.url }, { '@type': 'ListItem', position: 2, name: `Immobilier à ${v.nom}`, item: `${site.url}/immobilier/${v.slug}` }] }}>
+  <section class="tete ville">
+    <h1>Acheter ou louer à {v.nom}</h1>
+    <p class="doux">{v.accroche}</p>
+    <p class="liens">{vendre.length > 0 && <a href="#vendre">{vendre.length} à vendre</a>}{louer.length > 0 && <a href="#louer">{louer.length} à louer</a>}{bientot.length > 0 && <a href="#bientot">{bientot.length} bientôt à vendre</a>}</p>
+  </section>
+  {vendre.length > 0 && <section class="bande" id="vendre"><div class="entete-section"><h2>À vendre à {v.nom}</h2><a class="bouton clair" href={vendre.length > 5 ? `/acheter?ville=${encodeURIComponent(v.nom)}` : '/acheter'}>{vendre.length > 5 ? `Voir les ${vendre.length} biens` : 'Tous les biens à vendre'}</a></div><div class="grille liste">{vendre.slice(0, 5).map((a, i) => <Bien a={a} une={!i || vendre.length < 3} arrivee={!i} />)}</div></section>}
+  {louer.length > 0 && <section class="bande" id="louer"><div class="entete-section"><h2>À louer à {v.nom}</h2><a class="bouton clair" href="/louer">Toutes les locations</a></div><div class="grille liste">{louer.map((a, i) => <Bien a={a} une={!i && louer.length !== 2} arrivee={!i && !vendre.length} />)}</div></section>}
+  <section class="bande">
+    <div class="entete-section"><h2>Vivre à {v.nom}</h2></div>
+    <ul class="etapes trois">{v.vivre.map(([t, x]) => <li><h3>{t}</h3><p class="doux">{x}</p></li>)}</ul>
+  </section>
+  {bientot.length > 0 && <section class="bande" id="bientot"><div class="entete-section"><h2>Bientôt à vendre à {v.nom}</h2><p class="doux">Laissez vos coordonnées, vous serez prévenu avant tout le monde.</p></div><Suivis biens={bientot} projet="Acheter" /></section>}
+  <section class="bande">
+    <div class="entete-section"><h2>Rivollia à {v.nom}</h2><p class="doux">{v.rivollia}{loues.length > 1 && ` ${loues.length} de nos logements y sont déjà loués.`}</p>{loues.length > 1 && <a class="bouton clair" href="/louer#loues">Voir les logements loués</a>}</div>
+    {v.chantiers && <Realisations />}
+  </section>
+  <section class="bande">
+    <div class="entete-section"><h2>Questions fréquentes</h2></div>
+    <div class="questions">{questions.map(([q, r]) => <div><h3>{q}</h3><p class="doux">{r}</p></div>)}</div>
+  </section>
+  <section class="bande voies">
+    <div class="pile"><h2>Vous cherchez à {v.nom} ?</h2><p class="doux">Dites-nous ce qu'il vous faut, nous vous écrivons dès qu'un bien correspond.</p><a class="bouton" href="/contact">Laisser ma recherche</a></div>
+    <div class="pile"><h2>Vous y vendez un immeuble ?</h2><p class="doux">Nous cherchons des immeubles à rénover à {v.nom}, en l'état.</p><a class="bouton clair" href="/contact#Vendre">Nous le proposer</a></div>
+  </section>
+  <section class="bande"><p class="liens">{ailleurs.map((x) => <a href={`/immobilier/${x.slug}`}>Acheter ou louer à {x.nom}</a>)}<a href="/groupe">Découvrir le groupe</a></p></section>
+</Page>

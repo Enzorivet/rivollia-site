@@ -280,3 +280,8 @@ header.site::after{content:'';position:absolute;left:0;right:0;bottom:-1px;heigh
 #prevenir{border:0;padding:clamp(24px,4vw,48px);width:min(560px,calc(100vw - 32px));max-height:calc(100svh - 32px);overflow:auto;color:var(--noir)}#prevenir::backdrop{background:#0c0d1099}
 #prevenir h2{font-size:clamp(24px,2.6vw,34px)}#prevenir>p{margin:14px 0 24px}#prevenir .lequel{font-weight:500;color:var(--noir)}
 #prevenir .fermer{float:right;min-height:44px;background:none;border:0;font:500 15px/1 var(--police);color:var(--noir);text-decoration:underline;text-underline-offset:5px;cursor:pointer}
+
+/* Pages par ville */
+.etapes.trois{grid-template-columns:repeat(3,1fr)}@media(max-width:860px){.etapes.trois{grid-template-columns:1fr}}
+.ville .liens{margin-top:10px}
+.questions{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,3vw,48px) clamp(28px,5vw,80px)}.questions>div{border-top:1px solid var(--trait);padding-top:18px;display:grid;gap:8px;align-content:start}@media(max-width:860px){.questions{grid-template-columns:1fr}}

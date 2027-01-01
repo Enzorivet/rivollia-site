@@ -3,6 +3,7 @@ import '../styles/site.css';
 import { Image } from 'astro:assets';
 import logo from '../images/logo-sombre.png';
 import { site } from '../config';
+import { villes } from '../lib/villes';
 import { APERCU, DEMO, telephone } from '../lib/annonces';
 interface Props { titre: string; description?: string; image?: string; donnees?: object; indexer?: boolean }
 const { titre, description = site.description, image = '/partage.jpg', donnees, indexer = true } = Astro.props;
@@ -55,7 +56,7 @@ const liens = [['/acheter', 'Acheter'], ['/louer', 'Louer'], ...(site.afficherIn
           <Image src={logo} alt="Rivollia Groupe" width={440} style="width:220px" />
           <p class="doux">Vente et location en direct du propriétaire, à Aubenas, Vals-les-Bains et en Ardèche.</p>
         </div>
-        <ul>{liens.filter(([h]) => h !== '/groupe' && h !== '/contact').map(([h, t]) => <li><a href={h}>{t}</a></li>)}</ul>
+        <ul>{liens.filter(([h]) => h !== '/groupe' && h !== '/contact').map(([h, t]) => <li><a href={h}>{t}</a></li>)}{villes.map((v) => <li><a href={`/immobilier/${v.slug}`}>{v.nom}</a></li>)}</ul>
         <ul>
           <li><a href="/groupe">Le groupe</a></li>
           <li><a href="/contact">Contact</a></li>

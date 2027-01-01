@@ -61,3 +61,6 @@ Avec Claude Code : ouvrir ce dépôt et demander « lis le README et continue »
 Déjà fait et vérifié le 31/12/2026 : `supabase/tous_les_biens.sql` est appliqué sur le vrai CRM (il remplace `annonces_publiees.sql`) ; la synchronisation lit 10 annonces et 38 biens loués ou à venir.
 
 Derrière un proxy, ajouter `NODE_USE_ENV_PROXY=1` devant `npm run sync`.
+
+## Pages par ville
+`src/lib/villes.ts` : ajouter une ville (par exemple Les Vans) y suffit. Ses biens viennent du CRM par le nom de la commune ; la page, le pied de page et le plan du site se font tout seuls.

@@ -5,6 +5,7 @@ import Facade from '../../components/Facade.astro';
 import Bien from '../../components/Bien.astro';
 import Demande from '../../components/Demande.astro';
 import { annonces, APERCU, description, etage, euros, photosDe, pieces, prix, prixAuM2, slug, surface, telephone, titre, type Annonce } from '../../lib/annonces';
+import { pageVille } from '../../lib/villes';
 export const getStaticPaths = () => annonces.map((a) => ({ params: { slug: slug(a) }, props: { a } }));
 const { a } = Astro.props as { a: Annonce };
 const photos = photosDe(a);
@@ -41,7 +42,7 @@ const nom = `${titre(a)}${a.commune ? ` à ${a.commune}` : ''}`;
       <div class="pile">
         <a href={vente ? '/acheter' : '/louer'} class="doux">{vente ? 'Tous les biens à vendre' : 'Toutes les locations'}</a>
         <h1>{titre(a)}</h1>
-        <p class="doux">{a.commune} {a.cp}</p>
+        <p class="doux">{pageVille(a.commune) ? <a href={pageVille(a.commune)}>{a.commune}</a> : a.commune} {a.cp}</p>
         <ul class="cles">{[surface(a), pieces(a), etage(a), a.exterieur?.join(', '), a.dpe && lettres.includes(a.dpe) && `DPE ${a.dpe}`].filter(Boolean).map((x) => <li>{x}</li>)}</ul>
         <p class="retour" id="retire" role="status"></p>
         <p style="white-space:pre-line">{description(a)}</p>
