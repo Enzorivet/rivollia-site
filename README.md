@@ -52,7 +52,7 @@ Avec Claude Code : ouvrir ce dépôt et demander « lis le README et continue »
 - [x] `legal` rempli dans `src/config.ts` d'après le Kbis du 7 octobre 2026 (SASU PRO IMMO)
 - [ ] Page Investir : retirée (`afficherInvestir: false` dans `src/config.ts`). Voir avec Enzo avant de la remettre. Le calcul de rentabilité est dans Acheter
 - [x] Hébergeur : Hostinger, site rivollia.com. `.github/workflows/actualiser.yml` construit le site (toutes les 2 heures et à chaque modification de `main`) et l'envoie dans la branche `en-ligne`, celle que Hostinger affiche
-- [ ] Relier GitHub à Hostinger pour que chaque mise à jour de `en-ligne` s'affiche toute seule
+- [x] GitHub prévient Hostinger à chaque envoi (GitHub : Settings, Webhooks). Essayé : une nouvelle version de `en-ligne` s'affiche toute seule en quelques secondes
 - [x] rivollia.com est branché (ligne A chez Squarespace). Les lignes MX (e-mails Google) ne doivent pas être touchées
 - [x] E-mail pour chaque demande : `supabase/demandes_email.sql` est installé et le service d'e-mails du CRM est activé. Essai réussi
 - [ ] Essayer l'envoi réel d'une demande depuis le site en ligne.
