@@ -18,6 +18,7 @@ const liens = [['/acheter', 'Acheter'], ['/louer', 'Louer'], ...(site.afficherIn
     <title>{titre}</title>
     <meta name="description" content={description} />
     {(!indexer || APERCU) && <meta name="robots" content="noindex" />}
+    {chemin === '/' && <meta name="google-site-verification" content={site.google} />}
     <link rel="canonical" href={new URL(chemin, site.url)} />
     <link rel="icon" href="/favicon.png" />
     <meta name="theme-color" content="#ffffff" />

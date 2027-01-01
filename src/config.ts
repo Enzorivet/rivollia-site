@@ -2,6 +2,8 @@
 export const site = {
   nom: 'Rivollia',
   url: 'https://rivollia.com',
+  /** Preuve de propriété pour Google Search Console (public). Ne pas l'enlever, sinon Google retire l'accès. */
+  google: 'Nb-zBdJhGKq9C6vTGDZ0ZS6k4n-IkKanOXJ7lqYSgIs',
   description:
     'Appartements et maisons à vendre et à louer à Aubenas, Vals-les-Bains et en Ardèche, en direct du propriétaire.',
   instagram: 'https://www.instagram.com/grouperivollia',
