@@ -153,10 +153,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:0;box-sh
 /* Sans film (iPhone en économie d'énergie) : le même zoom, fait avec les deux images. */
 .portes.zoome .approche{display:none}.portes.zoome .debut img{z-index:1;transform-origin:var(--ox,50%) var(--oy,63%);animation:zoome 3.4s cubic-bezier(.55,0,.25,1) both}.portes.zoome .fin img{z-index:2;animation:revele 3.4s linear both}
 @keyframes zoome{to{scale:var(--gros,3.3)}}@keyframes revele{0%,58%{opacity:0}84%,100%{opacity:1}}
-.portes.zoome .accroche{z-index:3;opacity:0;translate:0 -16px;transition-delay:.6s}.portes.la .choix{z-index:3}
+.portes.zoome .accroche{z-index:3;opacity:0;translate:0 -16px;transition-delay:.15s}.portes.la .choix{z-index:3}
 .portes.la .approche{opacity:0;transition:opacity .7s}.portes.la .debut{visibility:hidden}.portes .entree.ouvre{opacity:1;z-index:2}
 .accroche{position:absolute;left:var(--bord);top:clamp(28px,7vh,80px);transition:opacity .8s,translate .8s}
-.portes.avance .accroche{opacity:0;translate:0 -16px;transition-delay:1s}.portes.la .accroche{opacity:0;transition:none}
+.portes.avance .accroche{opacity:0;translate:0 -16px;transition-delay:.35s}.portes.la .accroche{opacity:0;transition:none}
 .accroche h1{font-weight:300;font-size:clamp(42px,5.4vw,90px);line-height:1.04;max-width:5.6em}.accroche p{margin-top:20px;max-width:30ch;font-size:17px;font-weight:500}
 .choix{opacity:0;transition:opacity .6s .15s}.portes.la .choix,.choix:focus-within{opacity:1}.portes:not(.la) .choix{pointer-events:none}
 .choix a{position:absolute;text-decoration:none;text-align:center}.choix a:focus-visible{outline-offset:6px}
