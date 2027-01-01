@@ -27,7 +27,7 @@ const chiffres = ([[aVendre.length, 'à vendre', '/acheter'], [aLouer.length, '�
     <div class="accroche"><h1>On rouvre les portes</h1><p>Acheter ou louer en direct, en Ardèche.</p></div>
     <nav class="choix" aria-label="Votre projet">
       <a href="/acheter#resultats"><b>Acheter</b><span>{aVendre.length ? <Fragment>{combien(aVendre)}{montant && `, dès ${montant}`}</Fragment> : 'En direct du propriétaire'}</span></a>
-      <a href="/louer#resultats"><b>Louer</b><span>{aLouer.length ? <Fragment>{combien(aLouer)}{loyer && `, dès ${loyer} / mois`}</Fragment> : 'Prêt à habiter'}</span></a>
+      <a href="/louer#resultats"><b>Louer</b><span>{aLouer.length ? <Fragment>{combien(aLouer)}{loyer && `, dès ${loyer}\u00a0/\u00a0mois`}</Fragment> : 'Prêt à habiter'}</span></a>
     </nav>
   </section>
   <div class="cherche"><Recherche accueil /></div>
