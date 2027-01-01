@@ -1,3 +1,4 @@
+# Site Rivollia
 User-agent: *
 Allow: /
 Sitemap: https://rivollia.com/sitemap.xml
