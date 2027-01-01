@@ -1,12 +1,29 @@
-# Reconstruit le site toutes les 2 heures pour suivre le CRM.
-# À créer dans GitHub > Settings > Secrets > Actions : DEPLOY_HOOK_URL (adresse « deploy hook » donnée par l'hébergeur).
-name: Actualiser les annonces
+# Reconstruit le site avec les biens du CRM, toutes les 2 heures et à chaque modification du code.
+# Le résultat va dans la branche « en-ligne », celle que Hostinger affiche.
+name: Actualiser le site
 on:
   schedule: [{ cron: '17 5-21/2 * * *' }]
   workflow_dispatch:
+  push: { branches: [main] }
+permissions: { contents: write }
+concurrency: { group: site, cancel-in-progress: true }
 jobs:
   actualiser:
     runs-on: ubuntu-latest
     steps:
-      - env: { HOOK: '${{ secrets.DEPLOY_HOOK_URL }}' }
-        run: '[ -z "$HOOK" ] && echo "DEPLOY_HOOK_URL absent" || curl -fsS -X POST "$HOOK"'
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: cp .env.example .env && npm run build
+      - name: Envoyer dans la branche en-ligne
+        run: |
+          git fetch origin en-ligne
+          git --work-tree=dist add -A -f
+          arbre=$(git write-tree)
+          if [ "$arbre" = "$(git rev-parse 'FETCH_HEAD^{tree}')" ]; then echo "Rien de nouveau"; exit 0; fi
+          git config user.name "Rivollia site"
+          git config user.email "actions@users.noreply.github.com"
+          version=$(git commit-tree "$arbre" -p FETCH_HEAD -m "Mise à jour du site")
+          git push origin "$version:refs/heads/en-ligne"

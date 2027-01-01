@@ -51,8 +51,8 @@ Avec Claude Code : ouvrir ce dépôt et demander « lis le README et continue »
 - [ ] Remplir les descriptions dans le CRM : elles sont toutes vides au 31/12/2026. En attendant, le site écrit un texte à partir de la fiche
 - [x] `legal` rempli dans `src/config.ts` d'après le Kbis du 7 octobre 2026 (SASU PRO IMMO)
 - [ ] Page Investir : retirée (`afficherInvestir: false` dans `src/config.ts`). Voir avec Enzo avant de la remettre. Le calcul de rentabilité est dans Acheter
-- [ ] Hébergeur choisi : Hostinger (commande `npm run build`, envoyer le contenu de `dist`, fichier caché `.htaccess` compris). Mettre les 2 variables de `.env.example` là où le site est construit
-- [ ] Créer le secret GitHub `DEPLOY_HOOK_URL`
+- [x] Hébergeur : Hostinger, site rivollia.com. `.github/workflows/actualiser.yml` construit le site (toutes les 2 heures et à chaque modification de `main`) et l'envoie dans la branche `en-ligne`, celle que Hostinger affiche
+- [ ] Relier GitHub à Hostinger pour que chaque mise à jour de `en-ligne` s'affiche toute seule
 - [ ] Brancher rivollia.com
 - [x] E-mail pour chaque demande : `supabase/demandes_email.sql` est installé et le service d'e-mails du CRM est activé. Essai réussi
 - [ ] Essayer l'envoi réel d'une demande depuis le site en ligne.

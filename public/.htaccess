@@ -3,6 +3,7 @@ Options -Indexes
 DirectorySlash Off
 ErrorDocument 404 /404.html
 RewriteEngine On
+RewriteRule (^|/)\.git - [F,L]
 RewriteCond %{HTTPS} !=on
 RewriteCond %{HTTP:X-Forwarded-Proto} !=https
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
