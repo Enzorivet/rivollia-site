@@ -9,7 +9,7 @@ import salon from '../images/love-room/salon.jpg';
 import sejour from '../images/love-room/sejour.jpg';
 import table from '../images/love-room/table.jpg';
 import { site } from '../config';
-const { airbnb, instagram, note } = site.loveRoom;
+const { reserver, instagram, note } = site.loveRoom;
 const infos = [
   ['Logement', 'Entier, 55 m²'], ['Voyageurs', '2'],
   ['Lit', 'King size'], ['Jacuzzi', 'Privatif, 24 h/24'],
@@ -17,10 +17,10 @@ const infos = [
   ['Confort', 'Climatisation, wifi, TV 4K'], ['Stationnement', 'Gratuit dans la rue'],
 ];
 ---
-<Page titre="50 Nuances d'Ardèche, Love Room avec jacuzzi à Labégude | Rivollia" description="Un logement entier pour deux, avec jacuzzi privatif et lit king size, à cinq minutes de Vals-les-Bains." donnees={{ '@context': 'https://schema.org', '@type': 'VacationRental', name: "50 Nuances d'Ardèche", url: `${site.url}/love-room`, sameAs: [airbnb, instagram], address: { '@type': 'PostalAddress', addressLocality: 'Labégude', postalCode: '07200', addressCountry: 'FR' } }}>
+<Page titre="50 Nuances d'Ardèche, Love Room avec jacuzzi à Labégude | Rivollia" description="Un logement entier pour deux, avec jacuzzi privatif et lit king size, à cinq minutes de Vals-les-Bains." donnees={{ '@context': 'https://schema.org', '@type': 'VacationRental', name: "50 Nuances d'Ardèche", url: `${site.url}/love-room`, sameAs: [reserver, instagram], address: { '@type': 'PostalAddress', addressLocality: 'Labégude', postalCode: '07200', addressCountry: 'FR' } }}>
   <section class="ouverture">
     <Image src={chambre} alt="Le lit king size, le mur végétal et le cœur lumineux de la chambre" widths={[800, 1400, 2200]} sizes="100vw" loading="eager" fetchpriority="high" />
-    <div><div class="pile"><h1>50 Nuances d'Ardèche</h1><p>Notre Love Room à Labégude, rien que pour vous deux.</p></div><a class="bouton" href={airbnb}>Voir les dates et les prix</a></div>
+    <div><div class="pile"><h1>50 Nuances d'Ardèche</h1><p>Notre Love Room à Labégude, rien que pour vous deux.</p></div><a class="bouton" href={reserver}>Demander une réservation</a></div>
   </section>
 
   <section class="bande voies-lr">
@@ -38,7 +38,7 @@ const infos = [
   </section>
 
   <section class="bande">
-    <div class="entete-section"><h2>Labégude, entre Vals et Aubenas</h2><a class="bouton" href={airbnb}>Réserver sur Airbnb</a></div>
+    <div class="entete-section"><h2>Labégude, entre Vals et Aubenas</h2><a class="bouton" href={reserver}>Demander vos dates</a></div>
     <div class="voies">
       <div class="pile"><h3>Vals-les-Bains à 5 minutes</h3><p class="doux">Les thermes, les restaurants et les commerces.</p></div>
       <div class="pile"><h3>Aubenas à 10 minutes</h3><p class="doux">La ville, ses tables et ses commerces.</p></div>

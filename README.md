@@ -23,7 +23,7 @@ Avec Claude Code : ouvrir ce dépôt et demander « lis le README et continue »
 | Mentions légales, e-mail, Instagram, bloc « Financer » | `src/config.ts` |
 | Textes d'une page | `src/pages/` |
 | Couleurs, tailles, mise en page | `src/styles/site.css` |
-| Love Room : liens et note Airbnb | `src/config.ts` (texte dans `src/pages/love-room.astro`) |
+| Love Room : lien de réservation, Instagram et note | `src/config.ts` (texte dans `src/pages/love-room.astro`) |
 | Photos fixes et logo | `src/images/` |
 | Prix, titres et photos des biens | dans le CRM, jamais ici |
 
@@ -42,7 +42,7 @@ Avec Claude Code : ouvrir ce dépôt et demander « lis le README et continue »
 - **Vidéo de chantier de l'accueil** : `public/films/chantier.mp4`, tirée de « avant_apres_1.mp4 » du Drive d'Enzo
 - **Interphone** (accueil et Contact) : `src/components/Interphone.astro`. Le bouton choisi remplit le projet du formulaire `Demande.astro`. Images faites par `scripts/immeuble/interphone.py`
 - **Passage d'une page à l'autre** : fait par le navigateur (`@view-transition` dans `site.css`), `src/lib/passage.js` indique seulement la photo à suivre
-- **Love Room** : hors CRM. Textes et photos viennent de l'annonce Airbnb du propriétaire ; aucun prix n'est affiché, le bouton envoie vers Airbnb. La conciergerie qui la gère est un prestataire : ne pas la présenter comme une marque Rivollia
+- **Love Room** : hors CRM. Textes et photos viennent de l'annonce Airbnb du propriétaire ; aucun prix n'est affiché, les boutons envoient vers la page du logement chez Maison Blondin, jamais vers Airbnb (choix du propriétaire). La conciergerie qui la gère est un prestataire : ne pas la présenter comme une marque Rivollia
 - **Aperçu privé** : `npm run apercu` construit le dossier `apercu/` avec les biens publiés
 
 ## Reste à faire

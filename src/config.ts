@@ -12,7 +12,8 @@ export const site = {
 
   /** La Love Room n'est pas dans le CRM : ses liens et sa note se changent ici, son texte dans src/pages/love-room.astro. */
   loveRoom: {
-    airbnb: 'https://www.airbnb.fr/rooms/1739860740899844775',
+    /** Page du logement chez Maison Blondin, la conciergerie (prestataire) : demande par formulaire, sans calendrier ni prix. Pas de lien vers Airbnb : choix du propriétaire. */
+    reserver: 'https://maisonblondin.com/maisons/50-nuances-dardeche/',
     instagram: 'https://www.instagram.com/50nuances07',
     /** À recopier depuis l'annonce Airbnb. Laisser vide pour ne rien afficher. */
     note: '5,0 sur 5 sur Airbnb, 6 commentaires en décembre 2026',
