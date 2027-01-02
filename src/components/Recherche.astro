@@ -14,6 +14,8 @@ const louer = page === '/louer';
     <label class="ville">Ville ou code postal<input name="ville" id="r-ville" list="villes" placeholder="Toutes les villes" autocomplete="off" /></label>
     <datalist id="villes">{communes(annonces).map((c) => <option value={c} />)}</datalist>
     <label class="plus">Type de bien<select name="type" id="r-type"><option value="">Tous</option>{types.map((t) => <option>{t}</option>)}</select></label>
+    {(accueil || !louer) && <label class="propre" hidden={louer}>Travaux<select name="travaux" id="r-travaux" disabled={louer}><option value="">Avec ou sans</option><option value="sans">Sans travaux</option><option value="avec">Avec travaux</option></select></label>}
+    {(accueil || louer) && <label class="propre" hidden={!louer}>Ameublement<select name="meuble" id="r-meuble" disabled={!louer}><option value="">Meublé ou non</option><option value="oui">Meublé</option><option value="non">Non meublé</option></select></label>}
     <label class="plus"><span id="r-n-min">{louer ? 'Loyer min.' : 'Budget min.'}</span><input name="min" id="r-min" type="number" min="0" inputmode="numeric" placeholder="0 €" /></label>
     <label><span id="r-n-max">{louer ? 'Loyer max.' : 'Budget max.'}</span><input name="max" id="r-max" type="number" min="0" inputmode="numeric" placeholder={louer ? '500 €' : '100 000 €'} /></label>
     <label class="plus">Surface min.<input name="surface" id="r-surface" type="number" min="0" inputmode="numeric" placeholder="0 m²" /></label>
@@ -44,6 +46,11 @@ const louer = page === '/louer';
     // Un budget d'achat n'a pas de sens pour un loyer : on le vide en changeant de projet.
     champ('min')!.value = champ('max')!.value = '';
     if (!accueil && projet().value !== depart) return aller(projet().value);
+    // Travaux pour acheter, meublé ou non pour louer : nos locations sont déjà rénovées.
+    for (const [n, cacher] of [['travaux', louer], ['meuble', !louer]] as const) {
+      const c = champ(n) as HTMLSelectElement | null;
+      if (c) { c.value = ''; c.disabled = cacher; c.closest('label')!.hidden = cacher; }
+    }
     document.querySelector('#r-n-min')!.textContent = louer ? 'Loyer min.' : 'Budget min.';
     document.querySelector('#r-n-max')!.textContent = louer ? 'Loyer max.' : 'Budget max.';
     (champ('max') as HTMLInputElement).placeholder = louer ? '500 €' : '100 000 €';

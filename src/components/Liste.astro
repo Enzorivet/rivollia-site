@@ -22,7 +22,7 @@ const { biens, projet } = Astro.props as { biens: Annonce[]; projet: 'Acheter' |
     const grille = zone.querySelector('#grille')!, alerte = zone.querySelector<HTMLElement>('#alerte')!, tri = zone.querySelector<HTMLSelectElement>('#tri');
     const cartes = [...grille.querySelectorAll<HTMLElement>('.bien')];
     const lien = alerte.querySelector('a')!;
-    const noms: Record<string, string> = { ville: 'ville', type: 'type', min: 'à partir de (€)', max: 'maximum (€)', surface: 'surface minimum (m²)', pieces: 'pièces minimum' };
+    const noms: Record<string, string> = { ville: 'ville', type: 'type', travaux: 'travaux', meuble: 'meublé', min: 'à partir de (€)', max: 'maximum (€)', surface: 'surface minimum (m²)', pieces: 'pièces minimum' };
     const appliquer = () => {
       const c = criteres(f);
       let n = 0;

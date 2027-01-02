@@ -106,7 +106,7 @@ export function prix(a: Annonce): string {
   return a.prix ? euros(a.prix) : 'Prix sur demande';
 }
 
-const meuble = (a: Annonce) => (a.equipements?.includes('Meublé') ? ' meublé' : '');
+const motMeuble = (a: Annonce) => (a.equipements?.includes('Meublé') ? ' meublé' : '');
 export const pieces = (a: Annonce) => (a.pieces ? `${a.pieces} pièce${a.pieces > 1 ? 's' : ''}` : null);
 export const prixAuM2 = (a: Annonce) => (a.prix && a.surface ? `${euros(Math.round(a.prix / a.surface))} / m²` : null);
 
@@ -115,8 +115,14 @@ export function titre(a: Annonce): string {
   if (a.titre) return a.commune ? a.titre.replace(new RegExp(`\\s*[–-]\\s*${a.commune}\\s*$`), '') : a.titre;
   const nom = a.type === 'Appartement' && a.pieces === 1 && (a.surface ?? 99) < 35 ? 'Studio' : a.type;
   const etat = a.etat === 'À rénover' ? ' à rénover' : a.etat === 'Rénové' ? ' rénové' : '';
-  return `${nom}${meuble(a)}${etat}${a.surface ? ` de ${surface(a)}` : ''}`;
+  return `${nom}${motMeuble(a)}${etat}${a.surface ? ` de ${surface(a)}` : ''}`;
 }
+
+/** Pour la recherche, d'après l'état saisi dans le CRM. Vide si l'état n'est pas rempli : le bien n'est alors pas proposé quand on choisit « avec » ou « sans ». */
+export const travaux = (a: Annonce) => (a.etat === 'À rénover' ? 'avec' : ['Rénové', 'Bon état', 'Neuf'].includes(a.etat ?? '') ? 'sans' : '');
+
+/** De même pour « Meublé » ou « Non meublé », coché dans les équipements du CRM. */
+export const meuble = (a: Annonce) => (a.equipements?.includes('Meublé') ? 'oui' : a.equipements?.includes('Non meublé') ? 'non' : '');
 
 /** « 0 », « 3e », « 3e et dernier »… tels que saisis dans le CRM, écrits en clair. */
 export function etage(a: Annonce): string | null {
@@ -126,7 +132,7 @@ export function etage(a: Annonce): string | null {
   return /^\d+(er|e)( et dernier)?$/.test(e) ? `${e} étage` : e;
 }
 
-const travaux: Record<string, string> = { 'Bon état': 'est en bon état', 'Refaite avant la vente': 'sera refaite avant la vente', 'Sera refaite': 'sera refaite' };
+const etatTravaux: Record<string, string> = { 'Bon état': 'est en bon état', 'Refaite avant la vente': 'sera refaite avant la vente', 'Sera refaite': 'sera refaite' };
 
 /** La description saisie dans le CRM ; à défaut, un texte fait uniquement avec les informations de la fiche. */
 export function description(a: Annonce): string {
@@ -137,7 +143,7 @@ export function description(a: Annonce): string {
   const phrases = [`${[titre(a), (a.pieces ?? 0) > 1 ? pieces(a) : null, ou, lieu].filter(Boolean).join(', ')}.`];
   if (a.comprend) phrases.push(`Il comprend ${a.comprend}.`);
   if (a.exterieur?.length) phrases.push(a.exterieur.includes('Extérieur') ? 'Il dispose d\'un extérieur.' : `Avec ${a.exterieur.join(', ').toLowerCase()}.`);
-  const t = a.toiture && travaux[a.toiture], f = a.facade && travaux[a.facade];
+  const t = a.toiture && etatTravaux[a.toiture], f = a.facade && etatTravaux[a.facade];
   if (t && t === f && t.startsWith('sera')) phrases.push(`La toiture et la façade ${t.replace('sera refaite', 'seront refaites')}.`);
   else { if (t) phrases.push(`La toiture ${t}.`); if (f) phrases.push(`La façade ${f}.`); }
   return phrases.join(' ');

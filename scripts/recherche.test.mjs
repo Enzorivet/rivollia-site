@@ -15,3 +15,14 @@ test('un bien sans prix est écarté si un budget est demandé', () => {
   assert.ok(!correspond({ ...b, montant: '' }, { max: '100000' }));
   assert.ok(!correspond({ ...b, montant: '' }, { min: '1' }));
 });
+test('avec ou sans travaux', () => {
+  assert.ok(correspond({ ...b, travaux: 'avec' }, { travaux: 'avec' }));
+  assert.ok(!correspond({ ...b, travaux: 'avec' }, { travaux: 'sans' }));
+  assert.ok(!correspond({ ...b, travaux: '' }, { travaux: 'sans' }));
+  assert.ok(correspond({ ...b, travaux: '' }, {}));
+});
+test('meublé ou non', () => {
+  assert.ok(correspond({ ...b, meuble: 'oui' }, { meuble: 'oui' }));
+  assert.ok(!correspond({ ...b, meuble: 'non' }, { meuble: 'oui' }));
+  assert.ok(!correspond({ ...b, meuble: '' }, { meuble: 'non' }));
+});
