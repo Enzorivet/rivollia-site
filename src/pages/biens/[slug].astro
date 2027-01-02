@@ -30,9 +30,10 @@ const couts = [
 const lettres = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
 const couleurs = { dpe: ['#009c6d', '#52b153', '#78bd76', '#f4e70f', '#f0b50f', '#eb8235', '#d7221f'], ges: ['#a4dbf8', '#8cb4d3', '#7792b1', '#8f8aa6', '#9a85a0', '#a07f97', '#a9789b'] };
 const etiquettes = [['Énergie', a.dpe, couleurs.dpe], ['Climat (gaz à effet de serre)', a.ges, couleurs.ges]] as const;
+const resume = `${prix(a)}. ${description(a).replace(/\s+/g, ' ')}`;
 const nom = `${titre(a)}${a.commune ? ` à ${a.commune}` : ''}`;
 ---
-<Page titre={`${nom} | Rivollia`} description={`${prix(a)}. ${description(a)}`.slice(0, 158)} image={photos[0]?.src}
+<Page titre={`${nom} | Rivollia`} description={resume.length > 158 ? `${resume.slice(0, 157).replace(/\s+\S*$/, '')}…` : resume} image={photos[0]?.src}
   donnees={{ '@context': 'https://schema.org', '@type': 'RealEstateListing', name: nom, description: description(a), offers: a.prix || a.loyer_hc ? { '@type': 'Offer', price: a.prix ?? a.loyer_hc, priceCurrency: 'EUR' } : undefined }}>
   <div class="galerie" tabindex="0" role="region" aria-label="Photos du bien">
     {photos.length ? photos.map((p, i) => <Image src={p} alt={`Photo ${i + 1} : ${nom}`} widths={[800, 1400, 2000]} sizes="100vw" loading={i ? 'lazy' : 'eager'} />) : <Facade graine={a.id} entiere />}

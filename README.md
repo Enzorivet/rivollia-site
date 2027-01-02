@@ -23,6 +23,7 @@ Avec Claude Code : ouvrir ce dépôt et demander « lis le README et continue »
 | Mentions légales, e-mail, Instagram, bloc « Financer » | `src/config.ts` |
 | Textes d'une page | `src/pages/` |
 | Couleurs, tailles, mise en page | `src/styles/site.css` |
+| Description des biens | le champ « description » du CRM ; s'il est vide, `src/lib/textes.ts` (par référence), sinon une phrase automatique |
 | Love Room : lien de réservation, Instagram et note | `src/config.ts` (texte dans `src/pages/love-room.astro`) |
 | Photos fixes et logo | `src/images/` |
 | Prix, titres et photos des biens | dans le CRM, jamais ici |

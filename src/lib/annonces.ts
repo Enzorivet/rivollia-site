@@ -1,3 +1,4 @@
+import { textes } from './textes';
 import type { ImageMetadata } from 'astro';
 
 /** Une ligne renvoyée par la fonction `annonces_site()` du CRM. */
@@ -134,18 +135,28 @@ export function etage(a: Annonce): string | null {
 
 const etatTravaux: Record<string, string> = { 'Bon état': 'est en bon état', 'Refaite avant la vente': 'sera refaite avant la vente', 'Sera refaite': 'sera refaite' };
 
-/** La description saisie dans le CRM ; à défaut, un texte fait uniquement avec les informations de la fiche. */
+/** La description saisie dans le CRM ; à défaut, le texte de « textes.ts », ou une phrase faite avec la fiche.
+ *  Les travaux, la toiture, la façade et la disponibilité sont toujours lus dans le CRM. */
 export function description(a: Annonce): string {
   if (a.description) return a.description;
+  const propre = textes[a.reference ?? ''];
+  const blocs = [propre && propre.etat === a.etat ? propre.texte : presentation(a)];
+  const t = a.toiture && etatTravaux[a.toiture], f = a.facade && etatTravaux[a.facade];
+  const immeuble = t && t === f ? `La toiture et la façade ${t.replace('sera refaite', 'seront refaites').replace('est en', 'sont en')}.`
+    : t && f ? `La toiture ${t} et la façade ${f}.` : t ? `La toiture ${t}.` : f ? `La façade ${f}.` : '';
+  const aRefaire = a.etat === 'À rénover' ? "Le bien est vendu à rénover : électricité, plomberie, isolation et sols sont à reprendre." : '';
+  blocs.push([aRefaire, immeuble].filter(Boolean).join(' '));
+  if (a.usage === 'Location' && a.statut === 'Disponible' && !a.disponible_le) blocs.push('Le logement est disponible tout de suite.');
+  return blocs.filter(Boolean).join('\n\n');
+}
+
+function presentation(a: Annonce): string {
   const e = etage(a);
-  const ou = e === 'Rez-de-chaussée' ? 'au rez-de-chaussée' : e?.endsWith('étage') ? `au ${e}` : null;
+  const ou = e === 'Rez-de-chaussée' ? 'au rez-de-chaussée' : e?.includes('étage') ? `au ${e}` : null;
   const lieu = a.emplacement ?? (a.commune ? `à ${a.commune}` : null);
   const phrases = [`${[titre(a), (a.pieces ?? 0) > 1 ? pieces(a) : null, ou, lieu].filter(Boolean).join(', ')}.`];
   if (a.comprend) phrases.push(`Il comprend ${a.comprend}.`);
   if (a.exterieur?.length) phrases.push(a.exterieur.includes('Extérieur') ? 'Il dispose d\'un extérieur.' : `Avec ${a.exterieur.join(', ').toLowerCase()}.`);
-  const t = a.toiture && etatTravaux[a.toiture], f = a.facade && etatTravaux[a.facade];
-  if (t && t === f && t.startsWith('sera')) phrases.push(`La toiture et la façade ${t.replace('sera refaite', 'seront refaites')}.`);
-  else { if (t) phrases.push(`La toiture ${t}.`); if (f) phrases.push(`La façade ${f}.`); }
   return phrases.join(' ');
 }
 
